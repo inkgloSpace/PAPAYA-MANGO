@@ -24,6 +24,8 @@ Rather than being limited to a fixed set of functions, Papaya Mango derives its 
 
 Hot to Go is a multi-channel modulation, clock generation, and sequencing app for Papaya Mango. It provides eight independently configurable channels with a range of signal generation and processing capabilities.
 
+**[Launch Hot to Go Simulator](https://inkglospace.github.io/PAPAYA-MANGO/Hot%20To%20Go/Papaya_Mango_Simulator_HTG.html)**
+
 Key features include:
 
 - Master clock with per-channel multiplication and division
