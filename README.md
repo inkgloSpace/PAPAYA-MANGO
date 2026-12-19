@@ -1,0 +1,46 @@
+# Papaya Mango
+
+**One hardware platform. Multiple musical identities.**
+
+Papaya Mango is a reconfigurable digital Eurorack module designed for a wide range of audio and control voltage applications, including sound synthesis, modulation, sequencing, and musical experimentation.
+
+Built around an STM32 microcontroller, Papaya Mango features eight programmable output channels, four bipolar CV inputs, and MIDI input and output, providing a flexible hardware foundation for various musical applications.
+
+Rather than being limited to a fixed set of functions, Papaya Mango derives its functionality from interchangeable firmware applications (apps). Each app implements its own signal processing algorithms, channel behavior, user interface, and musical workflow, allowing the same hardware to function as different types of Eurorack modules.
+
+## Hardware Overview
+
+- 8 independently programmable output channels
+- 4 bipolar CV input channels
+- MIDI input and output
+- STM32-based processing architecture
+- Full-color graphical display
+- Rotary encoder and function button interface
+- Eurorack-compatible form factor
+
+## Firmware Applications
+
+### Hot to Go
+
+Hot to Go is a multi-channel modulation, clock generation, and sequencing app for Papaya Mango. It provides eight independently configurable channels with a range of signal generation and processing capabilities.
+
+Key features include:
+
+- Master clock with per-channel multiplication and division
+- Waveform and modulation generators
+- ADSR envelope generation
+- Euclidean rhythm generation
+- Step sequencing
+- Cross-channel modulation (X-MOD)
+- External CV modulation
+- MIDI integration
+- Real-time waveform visualization (MINISCOPE)
+- Preset storage and recall
+
+## About This Repository
+
+This repository serves as the central software hub for Papaya Mango and is intended to host:
+
+- **Firmware Apps** — Embedded applications developed for the Papaya Mango hardware.
+- **Software Simulators** — Interactive software implementations for exploring individual apps without requiring physical hardware.
+- **Documentation** — Technical references, application specifications, and user guides.
