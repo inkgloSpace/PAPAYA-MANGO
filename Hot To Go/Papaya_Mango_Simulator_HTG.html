@@ -341,7 +341,7 @@ function channel(){return {SHAPE:'PULSE',BPMRATIO:'x1',GATESRC:'BPM',WIDTH:50,ED
 function session(){return {bpm:120,active:0,patterns:[{name:'MAIN',ch:arr(8,channel)},...Array(15).fill(null)]}}
 function init(){return {data:session(),opt:{ENCODER:'FINE',THEME:'PAPAYA',CLOCK:'INTERNAL',PPQN:2,RESET:'OFF',OUT:'ON',CLOCKOUT:'ON',TRNS:'ON'},slots:Array(16).fill(null)}}
 let bank=init(),S,project,opt,ch=0,page,stack=[],run=false,beat=0,pending=-1,taps=[],angle=0,demo=null;
-const pat=()=>project.patterns[project.active],chan=()=>pat().ch[ch],pid=i=>'ABCD'[Math.floor(i/4)]+(i%4+1),ck=i=>'CH'+(i+1),eu=c=>c.rhythm==='EUCLID'&&c.STEPSEQ>0,length=c=>c.STEPSEQ,total=c=>length(c)+(eu(c)?c['EU-TAIL']:c.STEPSEQ?c.manualTail||0:0),muted=c=>c.mod.LEVEL==='MUTE';
+const pat=()=>project.patterns[project.active],chan=()=>pat().ch[ch],pid=i=>'ABCD'[Math.floor(i/4)]+(i%4+1),ck=i=>'CH'+(i+1),eu=c=>c.rhythm==='EUCLID'&&c.STEPSEQ>0,length=c=>eu(c)?(c._euLength??c.STEPSEQ):c.STEPSEQ,total=c=>length(c)+(eu(c)?c['EU-TAIL']:c.STEPSEQ?c.manualTail||0:0),muted=c=>c.mod.LEVEL==='MUTE';
 const gateIndex=(c,i)=>wrap(i-(c.manualShift||0),c.STEPSEQ);
 function gate(c,i){let n=length(c);return i>=0&&i<n&&(eu(c)?(wrap(i-c['EU-SHFT'],n)*c['EU-HITS'])%n<c['EU-HITS']:c.gate[gateIndex(c,i)])}
 function linked(c,i){return c.tieMode!=='OFF'&&c.tie[i]&&gate(c,i)&&gate(c,(i+1)%total(c))&&total(c)>1}
@@ -384,15 +384,16 @@ const pmpCodec=(()=>{
   function scalar(key,n,max){const x=bits(n,c[key],max);if(!writing)c[key]=x}
   const r=+c.BPMRATIO.slice(1),ratio=bits(7,c.BPMRATIO.startsWith('/')?46+r:r-1,94);
   const shape=bits(4,modes.indexOf(c.SHAPE),14);
-  check(modes[shape],'Legacy STEP shape is unsupported.');
+  const legacyShape=shape===13;
+  check(legacyShape||modes[shape]);
   let w=bits(20,c.WIDTH+101*(c.LEVEL+101*c.CHANCE),1030300);
   const env=inputs.indexOf(c.GATESRC),er=bits(4,(env===5?0:env)*3+ranges.indexOf(c.CVRANGE),14);
-  if(!writing)Object.assign(c,{SHAPE:modes[shape],BPMRATIO:ratio<48?'x'+(ratio+1):'/'+(ratio-46),WIDTH:w%101,LEVEL:Math.floor(w/101)%101,CHANCE:Math.floor(w/10201),CVRANGE:ranges[er%3],GATESRC:inputs[Math.floor(er/3)]});
+  if(!writing)Object.assign(c,{SHAPE:legacyShape?'PULSE':modes[shape],BPMRATIO:ratio<48?'x'+(ratio+1):'/'+(ratio-46),WIDTH:w%101,LEVEL:Math.floor(w/101)%101,CHANCE:Math.floor(w/10201),CVRANGE:ranges[er%3],GATESRC:inputs[Math.floor(er/3)]});
   scalar('SHIFT',7,100);
   const offset=bits(7,c.OFFSET+50,100);
   if(!writing)c.OFFSET=offset-50;
   for(let j=0;j<4;j++){const x=bits(j===2?7:8,c.ADSR[j],j===2?100:240);if(!writing)c.ADSR[j]=x}
-  const n=eu(c)?c.STEPSEQ:0,pair=bits(17,n*(n+1)/2+(n?c['EU-HITS']:0)+2145*c['EU-TAIL'],2145*33-1);
+  const n=eu(c)?length(c):0,pair=bits(17,n*(n+1)/2+(n?c['EU-HITS']:0)+2145*c['EU-TAIL'],2145*33-1);
   const count=Math.floor((Math.sqrt(1+8*(pair%2145))-1)/2),euShift=bits(6,n?c['EU-SHFT']:0);
   const cycle=bits(9,c.CYCLE+65*Math.max(0,scales.indexOf(c.QUANT)-1),454);
   for(const k of ['C-REST','C-PLAY','C-SHFT'])scalar(k,4);
@@ -414,15 +415,21 @@ const pmpCodec=(()=>{
    c.mod[k]=sources[Math.floor(depth%205/41)];c.depth[k]=depth%41*5-100;depth=Math.floor(depth/205)
   }
   const steps=bits(6,c.STEPSEQ===1?63:Math.max(0,c.STEPSEQ-2)),seq=bits(2,!c.STEPSEQ?0:c.SEQMODE==='CV'?1:3);
-  check(seq!==2,'Legacy STEP mode is unsupported.');
-  check(steps!==63||seq!==0);
+  const layer=seq===1||seq===3,storedCount=layer&&steps===63?1:steps+2;
+  check(storedCount<=64);
   if(!writing){
-   c.STEPSEQ=seq===0?0:steps===63?1:steps+2;c.SEQMODE=seq===1?'CV':'GATE';
-   check(!count||count===c.STEPSEQ,'Separate legacy rhythm lengths are unsupported.');
-   c.rhythm=count?'EUCLID':'MANUAL'
+   // Patch397 applies the same migration in normalizeLegacyStepSequencerChannel:
+   // EU alone becomes GATE; legacy STEP shape becomes manual PULSE.
+   c.STEPSEQ=legacyShape||layer?storedCount:count;
+   c.SEQMODE=seq===1?'CV':'GATE';
+   c.rhythm=!legacyShape&&count?'EUCLID':'MANUAL';
+   // Both lengths were valid independently in stored PMLP. Keep the sequence
+   // length for the parameter/native engine and EU length for the rhythm grid.
+   if(eu(c)&&count!==c.STEPSEQ)c._euLength=count;
   }
   for(let j=0;j<64;j++){const x=bits(7,c.note[j],120);if(!writing)c.note[j]=x}
   for(let j=0;j<64;j++){const x=bits(1,+c.gate[j]);if(!writing)c.gate[j]=!!x}
+  if(!writing&&legacyShape&&seq===0)c.note.fill(36);
   const groove=bits(3,grooves.indexOf(c.GROOVE));
   scalar('GROOVEAMT',7,100);scalar('C-SEED',4);
   const root=bits(4,notes.indexOf(c.ROOT),11),quant=bits(1,+(c.QUANT!=='OFF'));
@@ -590,7 +597,8 @@ function menu(c){
  return a
 }
 function normalize(c,key){
- let n=length(c);if(n)c.manualShift=(c.manualShift||0)%n;if(n&&eu(c)){c['EU-HITS']=Math.min(n,c['EU-HITS']);c['EU-SHFT']=Math.min(n-1,c['EU-SHFT'])}
+ if(key==='STEPSEQ')delete c._euLength;
+ let n=length(c);if(c.STEPSEQ)c.manualShift=(c.manualShift||0)%c.STEPSEQ;if(n&&eu(c)){c['EU-HITS']=Math.min(n,c['EU-HITS']);c['EU-SHFT']=Math.min(n-1,c['EU-SHFT'])}
  if(key==='CVRANGE'&&c.CVRANGE==='5V')c.note=c.note.map(n=>Math.min(n,60));
  if(c.SHAPE==='MIDI CV'&&c.MIDISRC==='NOTE'){c.LEVEL=100;c.CVRANGE='5V'}
 }
@@ -622,7 +630,7 @@ function manual(c,flip=false){
  ask('TO STEP?',()=>{
   if(flip){const j=wrap(selected-shift,n);gates[j]=!gates[j]}
   c.gate.splice(0,n,...gates);
-  c.STEPSEQ=n;c.manualShift=shift;c.manualTail=tail;c.rhythm='MANUAL';grid.i=selected;
+  c.STEPSEQ=n;delete c._euLength;c.manualShift=shift;c.manualTail=tail;c.rhythm='MANUAL';grid.i=selected;
  },'Copy '+n+' steps and '+tail+' rests to STEP.'+
    (flip?' Toggle gate '+(selected+1)+'.':'')+' Notes, ties and slides are preserved.');
  page.source=source
@@ -630,7 +638,7 @@ function manual(c,flip=false){
 const groupMap={'BPMRATIO':['BPMRATIO'],'SHAPE':['SHAPE'],'WIDTH':['WIDTH'],'ENVELOPE':['ADSR','GATESRC'],'LEVEL':['LEVEL'],'CVRANGE':['CVRANGE'],'OFFSET':['OFFSET'],'QUANTIZER':['QUANT','ROOT','TRANSPOSE'],'SHIFT':['SHIFT'],'CHANCE':['CHANCE'],'EUCLIDEAN':['EU-STEP','EU-SHFT','EU-TAIL','EU-HITS'],'CYCLE':['CYCLE','C-REST','C-PLAY','C-SHFT','C-SEED'],'GROOVE':['GROOVE','GROOVEAMT'],'X-MOD':['OP','SOURCE','THRESH'],'MIDI':['MIDISRC','MIDIOUT','MIDICHAN','MIDICC','MIDINOTE','MIDIGATE','MIDIVELOC'],'STEPSEQ':['STEPSEQ','SEQMODE','gate','note','tie','slew','time','tieMode','rhythm'],'CV MOD':['mod','depth'],'EDGE':['EDGE']};
 function copyTo(group){
  let src=chan(),targets=arr(8,i=>i).filter(i=>i!==ch);
- push('list',{label:'COPY TO',items:targets.map(ck),select:i=>{let dest=targets[i];ask('COPY '+ck(dest)+'?',()=>{let target=pat().ch[dest];if(!group)pat().ch[dest]=copy(src);else{let keys=groupMap[group];if(group==='STEPSEQ'){target.manualShift=src.manualShift||0;target.manualTail=src.manualTail||0;keys=keys.concat(groupMap.EUCLIDEAN)}keys.forEach(k=>target[k]=copy(src[k]));normalize(target,group==='EUCLIDEAN'?'EU-STEP':group)}overview(dest);toast('Copied to '+ck(dest))},'Replace '+(group||'all parameters')+' on '+ck(dest)+' with data from '+ck(ch)+'.')},cancel:()=>overview()})
+ push('list',{label:'COPY TO',items:targets.map(ck),select:i=>{let dest=targets[i];ask('COPY '+ck(dest)+'?',()=>{let target=pat().ch[dest];if(!group)pat().ch[dest]=copy(src);else{let keys=groupMap[group];if(group==='STEPSEQ'){target.manualShift=src.manualShift||0;target.manualTail=src.manualTail||0;delete target._euLength;if(src._euLength!==undefined)target._euLength=src._euLength;keys=keys.concat(groupMap.EUCLIDEAN)}keys.forEach(k=>target[k]=copy(src[k]));normalize(target,group==='STEPSEQ'?'COPY':group==='EUCLIDEAN'?'EU-STEP':group)}overview(dest);toast('Copied to '+ck(dest))},'Replace '+(group||'all parameters')+' on '+ck(dest)+' with data from '+ck(ch)+'.')},cancel:()=>overview()})
 }
 function copyMenu(){push('list',{label:'COPY',items:['CHANNEL','PARAM'],select:i=>i?push('list',{label:'COPY PARAM',items:Object.keys(groupMap).filter(k=>k!=='EUCLIDEAN'),select:(i,k)=>copyTo(k),cancel:()=>overview()}):copyTo(),cancel:()=>overview()})}
 function rename(obj){push('name',{obj,letters:obj.name.padEnd(8,' ').slice(0,8).split('')})}
@@ -719,14 +727,14 @@ function view(){
   if(layer==='GATE')set(eu(c)?{both:'Copy to STEP',B:()=>manual(c)}:{both:run?'Start TAP REC':'TAP REC · press Play first',B:startTap});
   if(layer==='EU'){
    let field=p.field||0,name=euNames[field],key=euKeys[field],active=eu(c),next=(field+1)%3;
-   const enable=()=>{c.rhythm='EUCLID';normalize(c,key)};
+   const enable=()=>{if(!eu(c))delete c._euLength;c.rhythm='EUCLID';normalize(c,key)};
    const manualField=!active&&field>0;
    const param=manualField?(field===1?'manualShift':'manualTail'):key;
-   let display=Math.min(c[param]||0,[c.STEPSEQ,c.STEPSEQ-1,32][field]);
-   return set({crumb:route+' / STEPEDIT',title:name+' · '+display,desc:(active?'Euclidean rhythm. ':manualField?'Manual rhythm. ':'Turn HITS to enable Euclidean rhythm. ')+['Set the hit count across '+c.STEPSEQ+' steps.','Rotate the gate pattern.','Add rests after the final step.'][field],
-    rot:'Edit '+name,R:d=>{if(!manualField)enable();c[param]??=0;inc(c,param,num(0,[c.STEPSEQ,c.STEPSEQ-1,32][field]),d)},
+   let display=Math.min(c[param]||0,[length(c),length(c)-1,32][field]);
+   return set({crumb:route+' / STEPEDIT',title:name+' · '+display,desc:(active?'Euclidean rhythm. ':manualField?'Manual rhythm. ':'Turn HITS to enable Euclidean rhythm. ')+['Set the hit count across '+length(c)+' steps.','Rotate the gate pattern.','Add rests after the final step.'][field],
+    rot:'Edit '+name,R:d=>{if(!manualField)enable();c[param]??=0;inc(c,param,num(0,[length(c),length(c)-1,32][field]),d)},
     tap:'Select '+euNames[next],T:()=>p.field=next,hold:'Exit Step Edit',H:back,
-    fn:active?'Use manual steps':'Use Euclidean rhythm',F:()=>{if(active)c.rhythm='MANUAL';else enable()},
+    fn:active?'Use manual steps':'Use Euclidean rhythm',F:()=>{if(active){c.rhythm='MANUAL';delete c._euLength}else enable()},
     both:'CV modulation · '+name,B:()=>modulate(c,key),tip:'Click to cycle through the three fields. FN changes the rhythm source. Hold FN to return to GATE.'})
   }
  }
@@ -774,8 +782,8 @@ function effectivePattern(c){
   let i=cv.indexOf(c.mod[k]),delta=i<0?0:((routes[i].source?device.cfg[2881+i]:cvCode(inputs[i]))-2048)*(c.depth[k]??100)*hi/409600;
   return clamp(base+Math.sign(delta)*Math.round(Math.abs(delta)),0,hi)
  };
- let n=Math.max(1,val('STEPSEQ',c.STEPSEQ,64));
- return {...c,STEPSEQ:n,'EU-HITS':val('EU-HITS',Math.min(n,c['EU-HITS']),n),'EU-SHFT':val('EU-SHFT',c['EU-SHFT']%n,n-1),'EU-TAIL':val('EU-TAIL',c['EU-TAIL'],32)}
+ let n=Math.max(1,val('STEPSEQ',length(c),64));
+ return {...c,STEPSEQ:n,_euLength:n,'EU-HITS':val('EU-HITS',Math.min(n,c['EU-HITS']),n),'EU-SHFT':val('EU-SHFT',c['EU-SHFT']%n,n-1),'EU-TAIL':val('EU-TAIL',c['EU-TAIL'],32)}
 }
 function packChannel(z,c){
  const index=(a,k)=>Math.max(a.indexOf(k),0),mod=k=>index(['NONE',...cv],c.mod[k]),euActive=eu(c)&&length(c)>0;
@@ -787,7 +795,7 @@ function packChannel(z,c){
  let euK=['STEPSEQ','EU-HITS','EU-TAIL','EU-SHFT'];
  z.set(euK.map(mod),80);z.set(euK.map(k=>c.depth[k]??100),84);
  z.set(c.note,100);
- z[56]=eu(c)?c.STEPSEQ:0;z[88]=c.time;z[89]=['WIDTH','FULL','OFF'].indexOf(c.tieMode);z[90]=c.manualShift||0;z[91]=c.manualTail||0;
+ z[56]=eu(c)?length(c):0;z[88]=c.time;z[89]=['WIDTH','FULL','OFF'].indexOf(c.tieMode);z[90]=c.manualShift||0;z[91]=c.manualTail||0;
  for(let j=0;j<64;j++){
 z[164+j]=+c.gate[j];z[228+j]=+c.tie[j];z[292+j]=+c.slew[j];
  }
@@ -1094,7 +1102,7 @@ const paramIDs=$list('SHAPE|BPMRATIO|GATESRC|WIDTH|ATTACK|DECAY|SUSTAIN|RELEASE|
 const lcdFrame=ctx.createImageData(240,240);
 function marks(c){
  let ties=0,slews=0;
- if(c.SHAPE!=='MIDI CV')for(let i=0;i<c.STEPSEQ;i++){
+ if(c.SHAPE!=='MIDI CV')for(let i=0;i<length(c);i++){
   if(linked(c,i))ties++;
   if(c.SEQMODE==='CV'&&gate(c,i)&&c.slew[i])slews++
  }
@@ -1138,7 +1146,7 @@ if(p.rec)z[6]=Math.min(stepPos,c.STEPSEQ-1);
    let isEU=euK.includes(p.k);
    z[7]=paramIDs.indexOf(p.k);
    z[3]=p.k==='LEVEL'?12:isEU?p.o===c.mod?9:10:13;
-   if(isEU)z[56]=Math.max(1,c.STEPSEQ);
+   if(isEU)z[56]=Math.max(1,length(c));
   }else if(['OP','SOURCE','THRESH'].includes(p.k))z[3]=({OP:14,SOURCE:15,THRESH:16})[p.k];
   else {z[3]=5;extra(7,p.label,p.fmt(p.o[p.k]));}
  }else if(get('COPY')){
