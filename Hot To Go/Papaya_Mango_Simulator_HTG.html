@@ -261,11 +261,23 @@ main{width:93%}.workspace{gap:14px;grid-template-columns:1fr}
 @media(max-width:420px){#virtual.cvPanel{padding:14px}#inList #cvControls label{grid-template-columns:72px minmax(0,1fr);gap:6px}#inList #cvControls .cvSlider{grid-template-columns:72px minmax(0,1fr) 85px}#cvTabs small{font-size:10px}}
 #guideLink{display:flex;gap:7px;align-items:center;text-decoration:none;font-weight:600;padding:9px 11px;border-radius:7px;background:#25262a;color:#e6e6e8;border:1px solid #404144;font-size:12px;white-space:nowrap}#guideLink:hover{background:#343538}#guideLink svg{width:16px;stroke:var(--o);stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:490px){header .tools{width:100%}#guideLink,#demo{flex:1;justify-content:center}}
+#pmpBox{width:min(400px,94%);padding:20px}
+#pmpBox h2{font-size:20px;margin:0}
+#pmpBox label{display:block;margin-top:18px;font-size:13px;color:#bebec4}
+#pmpSlot{width:100%;margin:6px 0 0;padding:10px;font-size:14px}
+#pmpStatus{font-size:14px;margin:14px 0 20px;white-space:pre-line;overflow-wrap:anywhere}
+#pmpStatus[data-warn=true]{color:#ffad78}
+.pmpButtons{display:flex;gap:10px}
+.pmpButtons button{flex:1;padding:10px 4px;border:1px solid #55565b;border-radius:8px;font-weight:bold}
+.pmpButtons button:last-child:not(:disabled){background:#ff8744;color:#241305;border-color:transparent}
+.pmpButtons button:hover{filter:brightness(1.15);background:#37383b}
+@media(max-width:900px){header .topnote{display:none}}
+@media(max-width:550px){header .tools{width:100%;gap:4px}header .tools button,#guideLink{padding:9px 6px;font-size:12px;justify-content:center;white-space:nowrap;flex:auto}#guideLink svg{display:none}}
 </style>
 <header>
 <div class="brand"><canvas width="181" height="192" id="smile"></canvas><div>Papaya Mango<small>INKGLOSPACE</small></div></div>
 <div class="topnote">HOTTOGO <i></i> PRODUCTION SIMULATOR</div>
-<div class="tools"><a id="guideLink" href="../Papaya%20101/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M4 12l-2 5v4h20v-4l-2-5M2 17h20"/></svg>Papaya 101 · USB</a><button id="demo">Run Demo</button></div></header>
+<div class="tools"><a id="guideLink" href="../Papaya%20101/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2M7 7l5-5 5 5M4 12l-2 5v4h20v-4l-2-5M2 17h20"/></svg>Papaya 101 · USB</a><button id="pmpOpen" aria-haspopup="dialog">Presets</button><button id="demo">Run Demo</button></div></header>
 <main>
 <div class="workspace">
 <section id="reading"><div class="between"><span class="eyebrow">Oscilloscope &nbsp; <span id="detailName"></span></span><strong id="volts"></strong></div>
@@ -301,6 +313,14 @@ main{width:93%}.workspace{gap:14px;grid-template-columns:1fr}
 <div class="keys" id="keys"></div>
 <div class="tip" id="tip"></div>
 </aside></div></div></main>
+<dialog id="pmpBox" aria-labelledby="pmpTitle">
+ <div class="between"><h2 id="pmpTitle">Preset files</h2><button class="close" id="pmpClose" aria-label="Close">×</button></div>
+ <label for="pmpSlot">Simulator slot</label>
+ <select id="pmpSlot"></select>
+ <p id="pmpStatus" role="status"></p>
+ <input hidden type="file" id="pmpFile" accept=".pmp">
+ <div class="pmpButtons"><button id="pmpImport">Import .pmp</button><button id="pmpExport">Export .pmp</button></div>
+</dialog>
 <dialog id="midiMonitor"><div class="between"><h2>MIDI OUT</h2><button class="close" onclick="this.closest('dialog').close()">Close</button></div><div id="midistatus" class="eyebrow"></div><pre id="midilog"></pre></dialog><dialog id="virtual"><div class="between"><h2 id="inTitle"></h2><button class="close" onclick="this.closest('dialog').close()">Close</button></div><p>Adjust the virtual inputs and watch the output traces change.</p><div id="inList"></div></dialog>
 <dialog id="zoomLCD">
 <div class="between"><span class="eyebrow">LCD · 2×</span><button class="close" id="unzoom">Close</button></div>
@@ -325,6 +345,200 @@ const pat=()=>project.patterns[project.active],chan=()=>pat().ch[ch],pid=i=>'ABC
 const gateIndex=(c,i)=>wrap(i-(c.manualShift||0),c.STEPSEQ);
 function gate(c,i){let n=length(c);return i>=0&&i<n&&(eu(c)?(wrap(i-c['EU-SHFT'],n)*c['EU-HITS'])%n<c['EU-HITS']:c.gate[gateIndex(c,i)])}
 function linked(c,i){return c.tieMode!=='OFF'&&c.tie[i]&&gate(c,i)&&gate(c,(i+1)%total(c))&&total(c)>1}
+// HotToGo PMP v1. Boot397 frames contain one 22-byte mirror and 16 PMLP cells.
+const pmpCodec=(()=>{
+ const size=16406, bytes=35*512;
+ const modes=['EGLIN','PULSE','TRIANGLE','EGEXP','ROLL2','ROLL4','TRAPEZ','SINE','DOME','EXP-DEC','PWR-FALL','RANDOM','CUBIC RND',null,'MIDI CV'];
+ const ranges=['5V','10V','±5V'],sources=['NONE',...cv],levels=['MUTE',...cv,'NONE'],inputs=['BPM',...cv,'MIDI'];
+ const targets=['WIDTH','OFFSET','SHIFT','CHANCE','CYCLE','C-REST','C-PLAY','GROOVEAMT'],euTargets=['STEPSEQ','EU-HITS','EU-TAIL','EU-SHFT'];
+ const cross=[...arr(8,ck),...cv],grooves=$list('OFF|DRIFT|SWING|PUSH|PULL|BOUNCE|LAG|BURST');
+ const midiIn=['NOTE','GATE','VELOCITY','CC'],midiOut=['OFF','NOTE','CC'],tieModes=['WIDTH','FULL','OFF'];
+ function check(ok,msg='Invalid or incompatible HotToGo preset.'){if(!ok)throw Error(msg)}
+ function crc(a,start=0,end=a.length){
+  let v=-1;
+  for(let i=start;i<end;i++){v^=a[i];for(let j=0;j<8;j++)v=(v>>>1)^((v&1)?0xedb88320:0)}
+  return (~v)>>>0
+ }
+ const view=a=>new DataView(a.buffer,a.byteOffset,a.length);
+ function nameAt(a,i,name){
+  if(name!==undefined){
+   check(typeof name==='string'&&/^[ -~]{0,8}$/.test(name),'Use up to eight ASCII characters per name.');
+   for(let j=0;j<8;j++)a[i+j]=name.charCodeAt(j)||0
+  }
+  const s=String.fromCharCode(...a.subarray(i,i+8)).split('\0')[0];
+  check(/^[ -~]*$/.test(s));return s.trimEnd()
+ }
+ // One bit layout for both directions, LSB first, 92 bytes per channel.
+ function lane(a,i,source){
+  const writing=!!source,c=source||channel(),v=view(a);
+  let bit=(32+i*92)*8;
+  function bits(n,value,max=2**n-1){
+   let x=writing?value:0;
+   if(writing)check(Number.isInteger(x)&&x>=0&&x<=max,'A channel value is out of range.');
+   for(let j=0;j<n;j++,bit++){
+    if(writing)a[bit>>3]|=((x>>>j)&1)<<(bit&7);
+    else x|=((a[bit>>3]>>>(bit&7))&1)<<j
+   }
+   check(x<=max);return x
+  }
+  function scalar(key,n,max){const x=bits(n,c[key],max);if(!writing)c[key]=x}
+  const r=+c.BPMRATIO.slice(1),ratio=bits(7,c.BPMRATIO.startsWith('/')?46+r:r-1,94);
+  const shape=bits(4,modes.indexOf(c.SHAPE),14);
+  check(modes[shape],'Legacy STEP shape is unsupported.');
+  let w=bits(20,c.WIDTH+101*(c.LEVEL+101*c.CHANCE),1030300);
+  const env=inputs.indexOf(c.GATESRC),er=bits(4,(env===5?0:env)*3+ranges.indexOf(c.CVRANGE),14);
+  if(!writing)Object.assign(c,{SHAPE:modes[shape],BPMRATIO:ratio<48?'x'+(ratio+1):'/'+(ratio-46),WIDTH:w%101,LEVEL:Math.floor(w/101)%101,CHANCE:Math.floor(w/10201),CVRANGE:ranges[er%3],GATESRC:inputs[Math.floor(er/3)]});
+  scalar('SHIFT',7,100);
+  const offset=bits(7,c.OFFSET+50,100);
+  if(!writing)c.OFFSET=offset-50;
+  for(let j=0;j<4;j++){const x=bits(j===2?7:8,c.ADSR[j],j===2?100:240);if(!writing)c.ADSR[j]=x}
+  const n=eu(c)?c.STEPSEQ:0,pair=bits(17,n*(n+1)/2+(n?c['EU-HITS']:0)+2145*c['EU-TAIL'],2145*33-1);
+  const count=Math.floor((Math.sqrt(1+8*(pair%2145))-1)/2),euShift=bits(6,n?c['EU-SHFT']:0);
+  const cycle=bits(9,c.CYCLE+65*Math.max(0,scales.indexOf(c.QUANT)-1),454);
+  for(const k of ['C-REST','C-PLAY','C-SHFT'])scalar(k,4);
+  const op=bits(8,ops.indexOf(c.OP)*12+cross.indexOf(c.SOURCE),215);
+  scalar('THRESH',7,100);
+  if(!writing)Object.assign(c,{CYCLE:cycle%65,OP:ops[Math.floor(op/12)],SOURCE:cross[op%12],'EU-TAIL':Math.floor(pair/2145)});
+  check(a[12]&2,'Unsupported legacy channel format.');
+  const level=bits(3,levels.indexOf(c.mod.LEVEL||'NONE'),5);
+  let mods=bits(19,targets.reduceRight((v,k)=>v*5+sources.indexOf(c.mod[k]||'NONE'),0),5**8-1);
+  const controls=bits(4,+(env===5)+(shape===14?2*midiIn.indexOf(c.MIDISRC):0)+(c.EDGE==='SOFT'?8:0));
+  if(!writing){
+   c.mod.LEVEL=levels[level];
+   for(const k of targets){c.mod[k]=sources[mods%5];mods=Math.floor(mods/5)}
+   if(controls&1)c.GATESRC='MIDI';
+   c.MIDISRC=midiIn[controls>>1&3];c.EDGE=controls&8?'SOFT':'HARD'
+  }
+  let depth=bits(31,euTargets.reduceRight((v,k)=>v*205+sources.indexOf(c.mod[k]||'NONE')*41+((c.depth[k]??100)+100)/5,0),205**4-1);
+  if(!writing)for(const k of euTargets){
+   c.mod[k]=sources[Math.floor(depth%205/41)];c.depth[k]=depth%41*5-100;depth=Math.floor(depth/205)
+  }
+  const steps=bits(6,c.STEPSEQ===1?63:Math.max(0,c.STEPSEQ-2)),seq=bits(2,!c.STEPSEQ?0:c.SEQMODE==='CV'?1:3);
+  check(seq!==2,'Legacy STEP mode is unsupported.');
+  check(steps!==63||seq!==0);
+  if(!writing){
+   c.STEPSEQ=seq===0?0:steps===63?1:steps+2;c.SEQMODE=seq===1?'CV':'GATE';
+   check(!count||count===c.STEPSEQ,'Separate legacy rhythm lengths are unsupported.');
+   c.rhythm=count?'EUCLID':'MANUAL'
+  }
+  for(let j=0;j<64;j++){const x=bits(7,c.note[j],120);if(!writing)c.note[j]=x}
+  for(let j=0;j<64;j++){const x=bits(1,+c.gate[j]);if(!writing)c.gate[j]=!!x}
+  const groove=bits(3,grooves.indexOf(c.GROOVE));
+  scalar('GROOVEAMT',7,100);scalar('C-SEED',4);
+  const root=bits(4,notes.indexOf(c.ROOT),11),quant=bits(1,+(c.QUANT!=='OFF'));
+  bits(1,0,0);check(bit===(32+(i+1)*92)*8);
+  if(!writing)Object.assign(c,{GROOVE:grooves[groove],ROOT:notes[root],QUANT:quant?scales[1+Math.floor(cycle/65)]:'OFF'});
+  // MIDI trailer and signed five-bit transpose.
+  const midi=768+4*i,m=800+20*i,manual=960+2*i;
+  if(writing){
+   const note=c.MIDIOUT==='CC'||shape===14&&c.MIDISRC==='CC'?c.MIDICC:c.MIDINOTE;
+   const packed=(((midiOut.indexOf(c.MIDIOUT)*16+c.MIDICHAN-1)*128+note)*127+c.MIDIVELOC-1)*100+c.MIDIGATE-1;
+   v.setUint32(midi,packed|(c.TRANSPOSE&31)<<27,true);
+   for(let j=0;j<64;j++){
+    if(c.tie[j])a[m+(j>>3)]|=1<<(j&7);
+    if(c.slew[j])a[m+8+(j>>3)]|=1<<(j&7)
+   }
+   a[m+16]=tieModes.indexOf(c.tieMode);a[m+17]=c.time===120?0:1+c.time/10;
+   if(!n){a[m+18]=c['EU-HITS']===1?0:c['EU-HITS']+1;a[m+19]=c['EU-SHFT']}
+   a[manual]=c.manualShift||0;a[manual+1]=c.manualTail||0
+  }else{
+   if(a[12]&4){
+    const word=v.getUint32(midi,true);c.TRANSPOSE=word>>27;
+    let p=word&0x7ffffff;
+    check(Math.abs(c.TRANSPOSE)<=12&&p<3*16*128*127*100);
+    c.MIDIGATE=p%100+1;p=Math.floor(p/100);c.MIDIVELOC=p%127+1;p=Math.floor(p/127);
+    const note=p%128;p=Math.floor(p/128);c.MIDICHAN=p%16+1;c.MIDIOUT=midiOut[Math.floor(p/16)];
+    if(!(a[12]&8)&&c.MIDIOUT==='CC')c.MIDIOUT='OFF';
+    if(c.MIDIOUT==='CC'||shape===14&&c.MIDISRC==='CC')c.MIDICC=note;else c.MIDINOTE=note
+   }
+   for(let j=0;j<64;j++){c.tie[j]=!!(a[m+(j>>3)]&(1<<(j&7)));c.slew[j]=!!(a[m+8+(j>>3)]&(1<<(j&7)))}
+   check(a[m+16]<=2&&a[m+17]<=101&&a[m+18]<=65&&a[m+19]<64&&a[manual]<64&&a[manual+1]<=32);
+   c.tieMode=tieModes[a[m+16]];c.time=a[m+17]?(a[m+17]-1)*10:120;
+   c['EU-HITS']=count?pair%2145-count*(count+1)/2:a[m+18]?a[m+18]-1:1;
+   c['EU-SHFT']=count?euShift:a[m+19];c.manualShift=a[manual];c.manualTail=a[manual+1]
+  }
+  return c
+ }
+ function pattern(a,src){
+  const v=view(a);
+  if(src!==undefined){
+   v.setUint32(0,0x504d4c50,true);v.setUint16(4,1,true);v.setUint16(6,32,true);
+   v.setUint16(8,1024,true);v.setUint16(10,736,true);a.set([src?31:0,8,64,64],12);
+   if(src){
+    nameAt(a,16,src.name);
+    for(let j=0;j<8;j++)lane(a,j,src.ch[j]);
+    if(!a.subarray(800,976).some(Boolean))a[12]=15
+   }
+   v.setUint32(24,crc(a,32,768),true);v.setUint32(28,crc(a,0,28),true);v.setUint32(1020,crc(a,0,1020),true);
+   return
+  }
+  const flags=a[12];
+  check(v.getUint32(0,true)===0x504d4c50&&v.getUint16(4,true)===1&&v.getUint16(6,true)===32&&v.getUint16(8,true)===1024&&v.getUint16(10,true)===736&&flags<=31&&a[13]===8&&a[14]===64&&a[15]===64);
+  check(crc(a,0,1020)===v.getUint32(1020,true)&&crc(a,0,28)===v.getUint32(28,true)&&crc(a,32,768)===v.getUint32(24,true));
+  check(!(flags&24)||flags&4);
+  check(!a.subarray(!flags?32:flags&16?976:flags&4?800:768,1020).some(Boolean));
+  if(!flags)return null;
+  check(flags&1);
+  return {name:nameAt(a,16),ch:arr(8,j=>lane(a,j))}
+ }
+ function decode(a){
+  const v=view(a),active=a[7],bpm=v.getUint16(8,true),mask=v.getUint16(20,true);
+  check(v.getUint32(0,true)===0x504d5031&&v.getUint16(4,true)===1&&a[6]<16&&active<16&&bpm>=33&&bpm<=333&&v.getUint16(10,true)===16&&(mask>>active&1));
+  const patterns=arr(16,i=>{
+   const p=pattern(a.subarray(22+1024*i,22+1024*(i+1)));
+   check(!!p===!!(mask>>i&1));return p
+  });
+  return {name:nameAt(a,12)||'PLAY SET',data:{bpm,active,patterns}}
+ }
+ function unpack(raw){
+  check(raw.length===bytes);
+  const a=new Uint8Array(size),v=view(raw),id=v.getUint32(12,true),seen=new Set();
+  for(let j=0;j<bytes;j+=512){
+   const i=v.getUint16(j+16,true);
+   check(v.getUint32(j,true)===0x31504d50&&v.getUint16(j+4,true)===1&&v.getUint16(j+6,true)===1&&v.getUint32(j+8,true)===size&&v.getUint32(j+12,true)===id&&i<35&&!seen.has(i)&&v.getUint16(j+18,true)===35&&v.getUint32(j+20,true)===1&&v.getUint32(j+504,true)===0x21474c49);
+   check(crc(raw,j,j+508)===v.getUint32(j+508,true),'Damaged file. Sector checksum failed.');
+   seen.add(i);a.set(raw.subarray(j+24,j+24+Math.min(480,size-i*480)),i*480)
+  }
+  check(crc(a)===id,'Damaged file. Preset checksum failed.');
+  const preset=decode(a);
+  // Keep original cells, including dormant hardware settings, until the slot is saved again.
+  preset.pmp=btoa(String.fromCharCode(...a));
+  return {slot:a[6],preset}
+ }
+ function pack(preset,slot){
+  const {data,name}=preset;
+  let a=new Uint8Array(size);
+  if(preset.pmp){
+   const original=Uint8Array.from(atob(preset.pmp),s=>s.charCodeAt(0));
+   check(original.length===size);
+   if(JSON.stringify(decode(original).data)===JSON.stringify(data))a=original
+  }
+  const v=view(a);
+  if(!a[0]){
+   v.setUint32(0,0x504d5031,true);v.setUint16(4,1,true);a[7]=data.active;
+   v.setUint16(8,data.bpm,true);v.setUint16(10,16,true);
+   let mask=0;
+   for(let i=0;i<16;i++){
+    if(data.patterns[i])mask|=1<<i;
+    pattern(a.subarray(22+1024*i,22+1024*(i+1)),data.patterns[i])
+   }
+   v.setUint16(20,mask,true)
+  }
+  a[6]=slot;if(!preset.pmp||name!==(nameAt(a,12)||'PLAY SET')||!a[12])nameAt(a,12,name);
+  decode(a);
+  const raw=new Uint8Array(bytes),f=view(raw),id=crc(a);
+  for(let i=0;i<35;i++){
+   const j=i*512;
+   f.setUint32(j,0x31504d50,true);f.setUint16(j+4,1,true);f.setUint16(j+6,1,true);
+   f.setUint32(j+8,size,true);f.setUint32(j+12,id,true);f.setUint16(j+16,i,true);
+   f.setUint16(j+18,35,true);f.setUint32(j+20,1,true);
+   raw.set(a.subarray(i*480,i*480+480),j+24);
+   f.setUint32(j+504,0x21474c49,true);f.setUint32(j+508,crc(raw,j,j+508),true)
+  }
+  return raw
+ }
+ return {bytes,pack,unpack}
+})();
 function saveLocal(){if(demo)return;try{localStorage.setItem('papaya.public.388',JSON.stringify({opt,slots:S.slots,last:S.last}))}catch{toast('Storage is full or blocked. Changes will last for this session only.')}}
 try{let raw=JSON.parse(localStorage.getItem('papaya.public.388'));if(raw?.slots?.length===16&&raw.opt)Object.assign(bank,{slots:raw.slots,opt:raw.opt,last:raw.last});if(bank.slots[bank.last])bank.data=copy(bank.slots[bank.last].data)}catch{}
 function attach(){needsReset=true;S=demo||bank;project=S.data;opt=S.opt;ch=0;beat=0;run=false;pending=-1;root('home')}
@@ -1095,7 +1309,7 @@ function escapePage(){
  if(page.id==='value'){page.o[page.k]=page.original}back()
 }
 let keyboardFocus=false;document.addEventListener('pointerdown',()=>keyboardFocus=false,true);document.addEventListener('keydown',e=>{if(e.key==='Tab')keyboardFocus=true;
- if($('midiMonitor').open||$('virtual').open||['SELECT','INPUT'].includes(e.target.tagName)||($('zoomLCD').open&&e.key==='Escape')||e.ctrlKey||e.metaKey||e.altKey)return;
+ if($('pmpBox').open||$('midiMonitor').open||$('virtual').open||['SELECT','INPUT'].includes(e.target.tagName)||($('zoomLCD').open&&e.key==='Escape')||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.key==='Tab'){if(held.fn){held.fn.used=true;clearTimeout(held.fn.timer)}return}if(e.target.closest?.('button')&&keyboardFocus&&['Enter',' '].includes(e.key)&&!e.shiftKey)return;let k=e.key.toLowerCase();if(!['arrowleft','arrowright','arrowup','arrowdown','shift','enter',' ','escape','0','1','2','3','4','5','6','7','8'].includes(k))return;
  e.preventDefault();if(k.startsWith('arrow'))return action('R',['arrowleft','arrowdown'].includes(k)?-1:1);if(e.repeat)return;
  if(k==='enter'||k==='shift')return press(k==='shift'?'fn':'knob',undefined,inputTime(e));
@@ -1110,6 +1324,69 @@ function tick(now){
 }
 $('demo').onclick=()=>{finishTap();toggleDemo();$('demo').textContent=demo?'Exit Demo':'Run Demo';update()};
 window.addEventListener('resize',()=>{if(!run)drawOutputs()});
+// Slot transfers are independent of the working pattern and the demo bank.
+(()=>{
+ const box=$('pmpBox'),select=$('pmpSlot'),status=$('pmpStatus'),input=$('pmpFile'),left=$('pmpImport'),right=$('pmpExport');
+ const index=()=>select.selectedIndex,label=i=>'P'+String(i+1).padStart(2,'0');
+ let incoming=null,request=0;
+ function tell(message,warn=false){status.textContent=message;status.dataset.warn=String(warn)}
+ function render(){
+  const i=index(),saved=bank.slots[i];
+  left.textContent=incoming?'Cancel':'Import .pmp';
+  right.textContent=incoming?(saved?'Replace ':'Import to ')+label(i):'Export .pmp';
+  right.disabled=!incoming&&!saved;
+  if(incoming){
+   const {preset,slot}=incoming;
+   tell(label(slot)+' · '+preset.name+' · '+preset.data.bpm+' BPM\n'+(saved?'This will replace “'+saved.name+'” in '+label(i)+'.':'The current session will keep playing.'),!!saved)
+  }else tell(saved?saved.data.bpm+' BPM · '+saved.data.patterns.filter(Boolean).length+' of 16 patterns used.\nExport uses the last save in this slot.':'Import a HotToGo preset here, or use SAVE on the module before exporting.')
+ }
+ function list(i){
+  select.replaceChildren(...bank.slots.map((s,j)=>new Option(label(j)+'   ·   '+(s?s.name:'Empty'),j)));
+  select.selectedIndex=i;render()
+ }
+ $('pmpOpen').onclick=()=>{
+  if(demo)return toast('Exit Demo to manage your saved presets.');
+  incoming=null;list(bank.slots[bank.last]?bank.last:Math.max(0,bank.slots.findIndex(Boolean)));box.showModal()
+ };
+ $('pmpClose').onclick=()=>box.close();
+ box.onclose=()=>{request++;incoming=null;input.value=''};
+ select.onchange=render;
+ left.onclick=()=>{
+  if(incoming){incoming=null;render();return}
+  input.value='';input.click()
+ };
+ input.onchange=async()=>{
+  const file=input.files[0];if(!file)return;
+  const token=++request;
+  try{
+   if(!/\.pmp$/i.test(file.name)||file.size!==pmpCodec.bytes)throw Error('Choose a 17,920-byte HotToGo .pmp file.');
+   const raw=new Uint8Array(await file.arrayBuffer());
+   if(!box.open||token!==request)return;
+   incoming=pmpCodec.unpack(raw);render()
+  }catch(e){if(token===request)tell(e.message,true)}
+ };
+ right.onclick=()=>{
+  const i=index(),saved=bank.slots[i];
+  if(incoming){
+   const slots=bank.slots.slice();slots[i]=incoming.preset;
+   try{
+    const previous=JSON.parse(localStorage.getItem('papaya.public.388'));
+    if(previous&&JSON.stringify(previous.slots)!==JSON.stringify(bank.slots))return tell('Saved slots changed in another tab. Reload before importing.',true);
+    localStorage.setItem('papaya.public.388',JSON.stringify({opt:bank.opt,slots,last:bank.last}))
+   }catch{return tell('Cannot save in this browser. Check storage space and permissions.',true)}
+   bank.slots=slots;incoming=null;list(i);update();
+   tell('Imported to '+label(i)+'. Use LOAD on the module to open it.');return
+  }
+  if(!saved)return;
+  try{
+   const raw=pmpCodec.pack(saved,i),link=document.createElement('a');
+   link.href=URL.createObjectURL(new Blob([raw],{type:'application/octet-stream'}));
+   link.download=label(i)+'_'+(saved.name.trim().replace(/[^A-Za-z0-9-]+/g,'_')||'SET')+'.pmp';
+   link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+   tell('Exported '+link.download+'. Copy it to PAPAYA-BOOT to import on hardware.')
+  }catch(e){tell(e.message,true)}
+ };
+})();
 attach();update();setTimeout(finishBoot,1200);requestAnimationFrame(tick);
 })();
 </script>
