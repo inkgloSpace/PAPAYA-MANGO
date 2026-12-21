@@ -12,10 +12,10 @@ To practice with a single preset, click its name before dragging. On a touchscre
 
 ## [Update firmware](https://inkglospace.github.io/PAPAYA-MANGO/Papaya%20101/index.html#update-firmware)
 
-Drag `HotToGo_1.0.papaya` onto PAPAYA-BOOT. Wait for the module to restart on the HotToGo Home screen.
+Choose HotToGo 1.0, 1.1 or 1.3 and drag one file, such as `HotToGo_1.3.papaya`, onto PAPAYA-BOOT. After restart, check the version shown below the desktop.
 
 ## [Change app](https://inkglospace.github.io/PAPAYA-MANGO/Papaya%20101/index.html#change-app)
 
-Drag `CandyHearts_1.0.papaya` onto PAPAYA-BOOT. The module restarts on the CandyHearts Home screen with eight oscillators and the INIT preset.
+Drag either `HotToGo_1.0.papaya` or `CandyHearts_1.0.papaya` onto PAPAYA-BOOT. The module restarts on the selected app’s Home screen. Try the other file to switch back.
 
 All files and transfers are simulated. The example version numbers do not indicate published releases. The Home screens are previews. To explore HotToGo controls, use the HotToGo Simulator link in the top bar.
