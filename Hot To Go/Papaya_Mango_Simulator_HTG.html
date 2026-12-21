@@ -258,11 +258,119 @@ main{width:93%}.workspace{gap:14px;grid-template-columns:1fr}
 #inList #cvControls input[type=range]{accent-color:#69d1c6}
 #cvControls p{border-top:1px solid #3b3c40;padding-top:13px;font-size:13px;color:#b6b7bd}
 @media(max-width:420px){#virtual.cvPanel{padding:14px}#inList #cvControls label{grid-template-columns:72px minmax(0,1fr);gap:6px}#inList #cvControls .cvSlider{grid-template-columns:72px minmax(0,1fr) 85px}#cvTabs small{font-size:10px}}
+#uOpen{display:flex;align-items:center;gap:7px;background:#25262a}#uOpen:hover{background:#393b40}#uOpen svg,.uintro svg{width:17px;height:17px;fill:none;stroke:var(--o);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+@media(max-width:470px){header .tools{width:100%}#uOpen,#demo{flex:1;justify-content:center}}
+html:has(#transfer[open]){overflow:hidden}
+#transfer{padding:0;inset:0;border:0;border-radius:0;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;overscroll-behavior:contain;margin:0;background:radial-gradient(ellipse at 39% 32%,#26262a55,transparent 72%),radial-gradient(#ffffff0a .8px,transparent .9px) 0 0/16px 16px,#101113;color:#f5f5f4;line-height:1.4}
+#transfer [hidden]{display:none!important}
+.utop,.uhead,.umodes,.ubrand,.uintro,.ubar,.uftop,.ufcols,.ufoot,.ustatus,.ustep,.ucontrols,.udialbox>div,.unote,#uActions,.udock{display:flex;align-items:center}
+.utop,.uhead,.uftop,.ufoot,.ustatus,.ustep,.ucontrols,.unote{justify-content:space-between}
+.utop{padding:13px 4vw;border-bottom:1px solid #313237;background:#131417;min-height:64px}
+.ubrand{font-weight:900;letter-spacing:-.6px;font-size:18px;gap:10px;position:absolute;left:50%;transform:translateX(-50%)}#uMark{width:32px}
+.utop button,#uPlay,#uActions button{font-size:13px;font-weight:bold;color:#e1e1e4;border:1px solid #414247;padding:8px 13px;border-radius:8px;min-height:36px;display:flex;align-items:center;gap:7px}
+.utop button span{font-size:19px;line-height:1}
+.utop button:hover,#uPlay:hover,#uActions button:hover{background:#34363b}
+.ulab{width:min(1190px,94%);margin:clamp(20px,4.6vh,58px) auto 25px}
+.ucap,.unote span+span,.ucontrols{font:600 11px var(--mono);letter-spacing:1.3px;color:#a6a7ae}
+.uhead .ucap,#uStep{color:#ff985c}
+#transfer h2{font-size:clamp(26px,3vw,38px);letter-spacing:-1.6px;line-height:1.1;margin-top:8px}
+.uhead{gap:16px;flex-wrap:wrap}
+.umodes{padding:4px;background:#1d1e22;border-radius:12px;gap:3px;border:1px solid #383a40}
+.umodes button{font-size:13px;font-weight:bold;color:#bfc0c7;border-radius:8px;padding:11px 16px}
+.umodes button:hover{color:white;background:#2d3036}.umodes button[aria-pressed=true],#uActions button:first-child{color:#241306;background:var(--o);border-color:transparent}
+.uintro{color:#bcbec4;gap:9px;font-size:14px;line-height:1.55;margin:21px 0 18px}.uintro b{color:#fff}
+.ugrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(284px,28vw,334px);gap:18px}
+.uwork,.udevice{border-radius:17px;border:1px solid #3c3d43;overflow:hidden;background:#1b1c20}
+.uwork{display:flex;flex-direction:column}.udevice{display:flex;flex-direction:column;padding:19px;justify-content:space-between;gap:18px}
+.ustatus .ucap{font-size:10px}#uStatus{font:11px var(--mono);color:#8ee3b1;display:flex;align-items:center;gap:6px}
+#uStatus:before{content:'';border-radius:50%;background:currentColor;width:6px;height:6px}
+#uDesk{container-type:inline-size;position:relative;aspect-ratio:2.04;min-height:320px;isolation:isolate;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',Arial,sans-serif;user-select:none;flex:auto}
+.uview{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.ubar{position:absolute;inset:0 0 auto;height:clamp(25px,3.8cqw,33px);padding:0 2%;font-size:clamp(11px,1.53cqw,14px);font-weight:500;color:#fff;gap:2.1%;background:#240f4e36;backdrop-filter:blur(22px)}
+.ubar i,.uftop i,.ufcols i{flex:1}
+.ufinder{position:absolute;top:45%;left:4%;transform:translateY(-50%);display:flex;width:69%;border:1px solid #fff6;border-radius:1.65cqw;overflow:hidden;color:#24252a;background:#fbf7ffcf;backdrop-filter:blur(28px) saturate(1.4);box-shadow:0 1.5cqw 5cqw #120f365e,0 0 0 1px #351e483d;font-size:clamp(11px,1.52cqw,13px)}
+.usidebar{width:29%;padding:0 1.2cqw 2cqw;border-right:1px solid #0001;font-size:.93em}
+.ulights{height:6cqw;display:flex;gap:.82cqw;align-items:center;padding-left:.85cqw}
+.ulights i{background:#ff5e55;width:1.48cqw;height:1.48cqw;border:1px solid #0001;border-radius:50%;flex:none}
+.ulights i+i{background:#ffbd2f}.ulights i+i+i{background:#28c841}
+.usidebar small{display:block;font-weight:600;color:#71717b;padding:1.35cqw .8cqw .55cqw}
+.usidebar div:not(.ulights),#uSideDrive{display:flex;align-items:center;gap:.7cqw;text-align:left;height:3.6cqw;border-radius:.7cqw;padding:0 .7cqw;white-space:nowrap;color:#36363c}
+.usidebar span{color:#147beb;font-size:1.35em;font-weight:bold;line-height:.9;width:1.9cqw;text-align:center}
+#uSideDrive{font-size:.88em;width:100%}
+#uSideDrive span{color:#db7c0a}.usidebar .udir{background:#3e3a641a}
+.ufiles{flex:1;min-width:0;background:#fff;padding:0 .8cqw;position:relative;display:flex;flex-direction:column}
+.uftop{height:clamp(36px,6cqw,52px);font-size:1.14em;font-weight:650;padding:0 1cqw;gap:2cqw}.uftop span{font-size:1.5em;color:#8d8e94;font-weight:400}.uftop svg{color:#606068}.uftop .ulights{display:none}
+.ufcols{padding:.65cqw 1.2cqw;border-block:1px solid #ececee;font-size:.88em;color:#696b70;font-weight:550}
+#uFiles{padding:.55cqw 0;min-height:16cqw}
+#uFiles button{display:flex;width:100%;align-items:center;color:#28282b;padding:.5cqw 1.2cqw;min-height:clamp(30px,3.9cqw,38px);border-radius:.65cqw;text-align:left;gap:.9cqw;touch-action:none;cursor:grab;-webkit-touch-callout:none}
+#uFiles button+button{margin-top:1px}
+#uFiles button:nth-child(even){background:#f2f2f4}
+#uFiles button[aria-pressed=true],#uSideDrive.uover{background:#116fe7;color:white}
+#uFiles small{margin-left:auto;opacity:.9;font-size:.92em;white-space:nowrap}
+#uFiles svg{width:clamp(15px,2.4cqw,21px);flex:none}
+.ufoot{font-size:.87em;padding:.66cqw 1cqw;border-top:1px solid #e3e4e7;color:#666970;margin-top:auto;min-height:26px}.ufoot button{font-weight:600;color:#1461ce}
+#uDrive{position:absolute;top:19%;right:3%;display:flex;flex-direction:column;align-items:center;gap:3px;width:21%;padding:1.6cqw .3cqw;border-radius:1.5cqw;outline:1.5px dashed #ffffffad;color:white;background:#29145926;touch-action:manipulation}
+#uDrive svg{width:49%;filter:drop-shadow(0 4px 4px #25153655)}
+#uDrive strong{font-size:clamp(10px,1.56cqw,14px);font-weight:bold;letter-spacing:.05px;text-shadow:0 1px 3px #1c1231,0 1px 7px #12102c;background:#27164263;border-radius:4px;padding:2px 5px}
+#uDrive:is(:hover,.uover,:focus-visible){outline:2px solid white;background:#3281e5b3}
+#uDrive.uover strong{background:#1264df}
+#uGhost{position:absolute;pointer-events:none;z-index:10;display:flex;align-items:flex-end;gap:1px;filter:drop-shadow(1px 2px 2px #19133e60)}
+#uGhost b{background:#e23e40;color:white;font-weight:bold;border-radius:50%;font-size:14px;min-width:22px;line-height:22px;text-align:center}
+#uCopy{position:absolute;z-index:6;top:57%;left:50%;transform:translate(-50%,-50%);padding:16px 20px;border-radius:13px;background:#fafafd;color:#1a1c20;font-weight:bold;width:min(74%,336px);box-shadow:0 8px 40px #0d072b70;font-size:13px}
+#uMeter{display:block;width:100%;height:11px;margin-top:9px;accent-color:#0a7bf4}
+.udock{position:absolute;bottom:3.5%;left:50%;transform:translateX(-50%);padding:.85cqw;gap:.85cqw;border:1px solid #ffffff50;background:#eee7ff36;backdrop-filter:blur(20px);border-radius:1.85cqw;box-shadow:0 5px 20px #26154d3b}
+.udock svg{width:clamp(22px,4.7cqw,44px);filter:drop-shadow(0 1px 1px #22163766)}
+.udock i{height:4cqw;width:1px;background:#ffffff59;margin:0 .3cqw}
+.ucoach{background:#1b1c20;padding:17px 23px 21px;border-top:1px solid #474851;min-height:172px}
+#uPlay{padding:6px 11px;font-size:12px;min-height:30px}
+.ucoach h3{margin:4px 0 5px;font-size:23px;line-height:1.2;letter-spacing:-.65px}
+.ucoach p{margin:0;color:#bfc0c6;font-size:14px;line-height:1.55}
+#uActions{gap:8px;flex-wrap:wrap;margin-top:14px}#uActions button{padding:7px 13px;min-height:34px}
+#uActions button:first-child:hover{background:#ffa365}
+.uhardware{margin:auto;width:min(100%,286px);padding:20px 18px;box-shadow:inset 0 1px 1px #ffffff42,0 0 0 1px #08090b,0 6px 12px #121315ad;background:linear-gradient(153deg,#45484b,#30343a 49%,#212429);border-radius:7px}
+.ulcd{border-radius:3px;padding:4px;background:#000;box-shadow:0 0 0 2px #141416,0 3px 2px #ffffff30}
+#uLCD{width:100%;height:auto;display:block;image-rendering:pixelated;background:#000}
+.ucontrols{font-size:10px;color:#e6e4df;text-align:center;margin:22px 0 0;align-items:end;padding:0 4%}
+.udialbox>div{gap:7px;margin-bottom:16px}
+#uKnob{background:repeating-conic-gradient(#151519 0deg,#444448 5deg,#171819 9deg,#111113 14deg,#090909 18deg,#333 22.5deg);width:75px;height:75px;border-radius:50%;position:relative;box-shadow:0 0 0 3px #0b0b0c,0 6px 6px #000c;touch-action:none}
+#uKnob i{position:absolute;inset:9%;border-radius:50%;background:linear-gradient(145deg,#333437,#111113);box-shadow:0 1px 1px #fff4,inset 0 1px #030304}
+#uKnob:not(:disabled):hover,#uKnob.active{outline:2px solid #ff944f;outline-offset:3px}
+#uKnob.holding:after{content:'';position:absolute;inset:-6px;border-radius:100%;background:conic-gradient(var(--o) var(--hold),transparent 0);mask:radial-gradient(transparent 63%,black 65%)}
+#uFN{display:block;position:relative;background:linear-gradient(145deg,#e75b40,#861f15);border:2px solid #581913;border-radius:6px;box-shadow:0 0 0 2px #111,0 4px 5px #111;width:39px;height:39px;margin:0 auto 24px}
+#uFN:after{content:'';position:absolute;inset:9%;border-radius:50%;background:linear-gradient(148deg,#ff9e6a,#ce311e 54%,#742115);box-shadow:0 3px 4px #62160d}
+#uRight,#uLeft{font:26px Arial;color:#eee;width:25px;height:38px;border-radius:6px}
+#uRight:disabled,#uLeft:disabled{opacity:.23}#uRight:not(:disabled):hover,#uLeft:not(:disabled):hover{background:#ffffff23}
+#transfer button:disabled{cursor:default}
+#uHint{margin:auto 0;text-align:center;font-size:13px;color:#c3c5cb;line-height:1.55;min-height:40px}
+.unote{gap:10px;flex-wrap:wrap;margin:16px 0;color:#a6a6ae;font-size:12px}.unote span+span{letter-spacing:.55px;font-weight:400}
+@media(max-width:960px){.ugrid{grid-template-columns:minmax(0,1fr) 265px;gap:12px}.udevice{padding:12px}.uhardware{padding:14px}.ucontrols{padding:0}.ucoach{padding:15px}.uhead{gap:14px}.umodes button{padding:10px 12px}.uintro{margin:14px 0}}
+@media(max-width:790px){.ugrid{grid-template-columns:100%}.udevice{display:grid;grid-template-columns:100%;gap:9px}.uhardware{width:100%;max-width:540px;display:grid;grid-template-columns:minmax(0,1fr) 40%;gap:16px;align-items:center}.ucontrols{margin:0;flex-direction:column-reverse;align-items:center;gap:20px}.udialbox>div{margin-bottom:10px;gap:3px}#uKnob{width:55px;height:55px}#uFN{width:32px;height:32px;margin-bottom:7px}#uHint{min-height:auto}.ubrand{display:none}.utop{min-height:54px;padding:9px 3vw}.ulab{margin-top:18px}.ucoach{min-height:0}}
+@container (max-width:640px){.usidebar{display:none}.uftop .ulights{display:flex}.ulights i{width:9px;height:9px}.ufinder{top:45%;left:3%;width:67%;border-radius:10px}.uftop svg{width:40px}.uftop span{display:none}.uftop{gap:10px}.udock{padding:6px;gap:5px;border-radius:11px}.udock svg{width:28px}#uDrive{width:25%;right:2%;padding:9px 0;top:24%}#uDrive svg{width:53%}.ufiles{padding:0 4px}.ufoot{min-height:28px}#uFiles button{min-height:32px}.ufcols{padding:4px}.ubar .umore{display:none}}
+@media(max-width:540px){.umodes{width:100%}.umodes button{font-size:clamp(10px,3.1vw,13px);flex:1;padding:11px 0;white-space:nowrap}.uintro{font-size:13px}.ucoach h3{font-size:20px;margin-top:8px}.ucoach p{font-size:13px}#uDesk{min-height:300px}.utop button{font-size:12px}#uActions button{font-size:12px}.ucap{font-size:10px}.unote{line-height:1.5}#uLeft,#uRight{width:20px}}
+@container (max-width:420px){#uFiles small,.ufcols{display:none}#uDrive strong{font-size:clamp(8px,2.6cqw,10px);padding:2px}.uftop{border-bottom:1px solid #eee}#uFiles{min-height:103px}.uftop svg{width:32px}.ufoot{font-size:10px}.ubar{gap:2.8%;font-size:10px}.ubar svg+span,.ubar span:nth-child(6){display:none}.udock svg{width:25px}}
+#transfer #uFiles button:disabled,#transfer #uDrive:disabled,#transfer #uSideDrive:disabled,#transfer #uAll:disabled{opacity:1}
+#transfer #uDrive:disabled:not(.uover){outline:none;background:transparent}
+#uGhost:before{content:attr(data-type);position:absolute;top:12px;left:9px;z-index:-1;height:29px;width:30px;background:linear-gradient(white 50%,#e06c21 50% 88%,white 88%);border-radius:3px;border:1px solid #fff;padding-top:15px;box-sizing:border-box;font:bold 9px/10px Arial;color:white;text-align:center}
+#uGhost.multiple:before{box-shadow:3px -3px #c3cfdd,6px -6px #f6f7fb}
+#uGhost b{margin-left:4px}
+#transfer button:focus-visible{outline:2px solid #ff9a52;outline-offset:2px}
+#transfer #uFiles button:focus-visible{outline-offset:-2px}
+#transfer #uActions button:first-child:disabled{opacity:.6}
+@media(min-width:791px) and (max-height:860px){
+ .ulab{margin-top:18px}.uintro{margin:13px 0}.utop{min-height:54px;padding-block:8px}
+ .uhead h2#usbTitle{font-size:30px}.ucoach{padding:12px 20px 16px;min-height:155px}
+ .ucoach h3{font-size:21px;margin-top:0}.ucoach p{font-size:13px}
+ #uActions{margin-top:10px}#uDesk{aspect-ratio:2.22}
+ .udevice{padding-block:15px;gap:12px}.uhardware{max-width:265px;padding-block:14px}
+ .unote{margin-top:10px}
+}
+@media(max-width:790px){.ucoach{scroll-margin-top:14px}.uwork{min-width:0}.udevice{scroll-margin-bottom:12px}}
+@media(max-width:360px){.uhardware{padding:10px;gap:10px}.ucontrols{gap:10px}.udialbox>div{gap:1px}#uKnob{width:48px;height:48px}.ucoach{padding:12px}.ustatus .ucap{letter-spacing:.4px}}
 </style>
 <header>
 <div class="brand"><canvas width="181" height="192" id="smile"></canvas><div>Papaya Mango<small>INKGLOSPACE</small></div></div>
 <div class="topnote">HOTTOGO <i></i> PRODUCTION SIMULATOR</div>
-<div class="tools"><button id="demo">Run Demo</button></div></header>
+<div class="tools"><button id="uOpen" aria-haspopup="dialog"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 15V2M7 7l5-5 5 5M4 12l-2 5v4h20v-4l-2-5M2 17h20"/></svg>Import Presets</button><button id="demo">Run Demo</button></div></header>
 <main>
 <div class="workspace">
 <section id="reading"><div class="between"><span class="eyebrow">Oscilloscope &nbsp; <span id="detailName"></span></span><strong id="volts"></strong></div>
@@ -1108,6 +1216,317 @@ function tick(now){
 $('demo').onclick=()=>{finishTap();toggleDemo();$('demo').textContent=demo?'Exit Demo':'Run Demo';update()};
 window.addEventListener('resize',()=>{if(!run)drawOutputs()});
 attach();update();setTimeout(finishBoot,1200);requestAnimationFrame(tick);
+})();
+</script>
+<dialog id="transfer" aria-labelledby="usbTitle">
+<div class="utop"><button id="uBack"><span aria-hidden="true">←</span> Back to simulator</button><div class="ubrand"><canvas width="181" height="192" id="uMark"></canvas>Papaya Mango</div><button id="uReset"><span aria-hidden="true">↻</span> Reset</button></div>
+<div class="ulab">
+<div class="uhead"><div><div class="ucap">PAPAYA-BOOT &nbsp; / &nbsp; INTERACTIVE GUIDE</div><h2 id="usbTitle">USB transfer simulator</h2></div>
+<div class="umodes" role="group" aria-label="Transfer type"><button data-u="presets">Import presets</button><button data-u="firmware">Update firmware</button><button data-u="app">Change app</button></div></div>
+<div class="uintro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v4m8-4v4M5 7h14v3a7 7 0 0 1-14 0zM12 17v5"/></svg><span>Connect USB and hold the <b>encoder</b> while powering on. Release it when <b>PAPAYA-BOOT</b> appears.</span></div>
+<div class="ugrid">
+<div class="uwork">
+<div id="uDesk">
+<svg class="uview" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="uSky" x2="0" y2="1"><stop stop-color="#513793"/><stop offset=".32" stop-color="#ce5da1"/><stop offset=".56" stop-color="#ff9362"/><stop offset=".7" stop-color="#ffca87"/><stop offset="1" stop-color="#da637d"/></linearGradient>
+<linearGradient id="uHill" x2=".4" y2="1"><stop stop-color="#be5594"/><stop offset="1" stop-color="#372680"/></linearGradient>
+<linearGradient id="uL" x2="1" y2=".5"><stop stop-color="#0d1745"/><stop offset="1" stop-color="#593798"/></linearGradient>
+<linearGradient id="uW" x2=".2" y2="1"><stop stop-color="#ff9372"/><stop offset=".45" stop-color="#bb5b9a"/><stop offset="1" stop-color="#543594"/></linearGradient>
+<radialGradient id="uGlow"><stop stop-color="#ffedba"/><stop offset="1" stop-color="#ff935e" stop-opacity="0"/></radialGradient>
+<filter id="uGrain"><feTurbulence type="fractalNoise" baseFrequency=".7" numOctaves="3" stitchTiles="stitch"/></filter>
+</defs>
+<path fill="url(#uSky)" d="M0 0h900v500H0z"/><circle cx="633" cy="258" r="245" fill="url(#uGlow)"/><circle cx="633" cy="258" r="56" fill="#fff1bc"/>
+<path fill="#ffc196" opacity=".32" d="M0 88Q165 62 395 95L218 93l123 9L0 117zM581 164l213-25 106 15-26 7-145 5 103-14zM414 196l181-13 78 10-121-3Z"/>
+<path fill="#c35780" d="M0 253l68-56 100 27 74 24 100 49 112-28 36 12 92-22 55 32 32-8 52-32 37 4 47-38 38 8 57-28v159H0Z"/>
+<path fill="url(#uHill)" d="M0 139q68 12 159 78l218 41 71 41 95-11 26 6 74 17 102-32 52-36 45 5 58-52v172H0z"/>
+<path fill="url(#uW)" d="M0 328h900v172H0z"/>
+<path fill="#ffc880" opacity=".8" d="M567 328h114l-62 6 54 4-122 4 73 6-55 5 80 2-113 7 66 3-21 4 31 2-89 7 120 4-30-6 13-6-13-5 54-6-28-7 62-8-56-9z"/>
+<path fill="url(#uL)" d="M0 182c104 21 170 134 312 107 79 0 123 47 249 51l-224 17-97 57L0 407zM900 229c-54 13-78 51-108 47l-65 42-69 21 128 8 114 37z"/>
+<path fill="#2e2463" d="M900 306c-97 40-158 23-207 56l-74 18 140 5-72 11 213 59z"/>
+<path fill="#121537" d="M0 284q131 17 214 74l223 30 100 44 105 32 258-83v119H0Z"/>
+<path fill="#26204c" d="M0 454q221-89 442-28t458-3v77H0Z"/>
+<path fill="#0d132d" d="M0 406q266 106 509 46t391-28v76H0Z"/>
+<path filter="url(#uGrain)" opacity=".075" d="M0 0h900v500H0z"/>
+</svg>
+
+<div class="ubar" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="17" fill="currentColor"><path d="M16 1q.2 5-5 5Q11 2 16 1M12 7c1 0 5-3 8 1-4 2-3 7 .7 8-3 8-6 5-8.7 5-2 0-4 3-7-2C0 11 4 4 10 6z"/></svg><b>Finder</b><span>File</span><span>Edit</span><span>View</span><span>Go</span><span class="umore">Window</span><span class="umore">Help</span><i></i><svg width="53" height="14" viewBox="0 0 53 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M1 4q7-6 14 0M3 7q5-5 10 0m-8 3q3-3 6 0M7 12h2"/><circle cx="28" cy="6" r="4.6"/><path d="m31 9 4 4M40 4h13m-13 6h13"/><circle cx="44" cy="4" r="2" fill="#fff"/><circle cx="49" cy="10" r="2" fill="#fff"/></svg> 9:41 AM</div>
+<div class="ufinder">
+<div class="usidebar"><div class="ulights"><i></i><i></i><i></i></div><small>Favorites</small><div><span>▱</span>Desktop</div><div class="udir"><span>↓</span>Downloads</div><div><span>▤</span>Documents</div><small>Locations</small><button id="uSideDrive" title="Copy selection to PAPAYA-BOOT"><span>▰</span>PAPAYA-BOOT</button></div>
+<div class="ufiles"><div class="uftop"><div class="ulights"><i></i><i></i><i></i></div><span>‹ &nbsp; ›</span> Downloads <i></i><svg width="65" height="16" viewBox="0 0 65 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 3h2m2 0h11M0 8h2m2 0h11M0 13h2m2 0h11M27 6v8h12V6M33 10V1m-4 4 4-4 4 4"/><circle cx="55" cy="6.7" r="5.5"/><path d="m59 11 5 4"/></svg></div><div class="ufcols">Name <i></i>Size</div>
+<div id="uFiles" role="group" aria-label="Select sample files"></div><div class="ufoot"><button id="uAll">Select all</button><span id="uCount"></span></div></div>
+</div>
+<button id="uDrive" aria-label="PAPAYA-BOOT drive, copy selected files"><svg viewBox="0 0 80 80" width="75" aria-hidden="true">
+<defs><linearGradient id="uDisk" x2="0" y2="1"><stop stop-color="#ffea92"/><stop offset=".2" stop-color="#ffd04d"/><stop offset="1" stop-color="#ea8323"/></linearGradient></defs>
+<path fill="#994516" stroke="#61261a" d="M14 15Q15 9 22 9H58Q65 9 66 15L74 54V64Q74 70 67 70H13Q6 70 6 64V54Z"/>
+<rect fill="#cd6a22" x="7" y="53" width="66" height="15" rx="5"/><path fill="url(#uDisk)" stroke="#fff6b0" stroke-width="1.6" d="M15 14Q16 10 22 10H58Q64 10 65 14L73 52Q74 57 68 57H12Q6 57 7 52Z"/>
+<path d="M40 43V21m-4 4 4-5 4 5M40 37l-8-6v-4m8 6 8-5v-4" fill="none" stroke="#ac5f13" stroke-width="2.2"/><circle cx="40" cy="43" r="3.2" fill="#ac5f13"/><circle cx="32" cy="27" r="2" fill="#ac5f13"/><rect x="46" y="22" width="4" height="4" fill="#ac5f13"/><circle cx="65" cy="63" r="2.2" fill="#caff79"/></svg><strong>PAPAYA-BOOT</strong></button>
+<div id="uCopy" hidden><div id="uCopyText"></div><progress id="uMeter" max="100"></progress></div>
+<div id="uGhost" hidden aria-hidden="true"><svg width="26" height="30" viewBox="0 0 26 30"><path fill="#111" stroke="white" stroke-width="1.7" d="M2 2v23l6-6 4 9 5-2-4-9h9z"/></svg><b></b></div>
+<div class="udock" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#4ea7ff"/><path fill="#e2f5ff" d="M21 1h9q9 0 9 9v20q0 9-9 9h-6l-2-16h-6z"/><path fill="none" stroke="#132658" stroke-width="2" stroke-linecap="round" d="M10 11v5m19-5v5M7 24q13 11 26-1"/></svg><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#f4f5fa"/><circle cx="20" cy="20" r="16" fill="#159cf4" stroke="#a1eafe" stroke-width="2" stroke-dasharray="1 2"/><path fill="#fff" d="m8 33 10-16 14-10-9 16z"/><path fill="#f43842" d="m17 17 15-10-9 16z"/></svg><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#48ce5c"/><path d="M11 30C0 23 5 7 20 7s20 16 9 23q-4 4-14 2l-7 2z" fill="white"/></svg><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#1896ec"/><rect x="5" y="9" width="30" height="22" fill="white" rx="3"/><path fill="none" stroke="#2188d9" stroke-width="1.4" d="m4 10 16 12 16-12M5 30l11-11m8 0 11 11"/></svg><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#fff"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(0 20 20)" opacity=".77" fill="#ffbc00"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(45 20 20)" opacity=".77" fill="#fd7427"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(90 20 20)" opacity=".77" fill="#ff4465"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(135 20 20)" opacity=".77" fill="#b846ce"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(180 20 20)" opacity=".77" fill="#5873f6"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(225 20 20)" opacity=".77" fill="#32cfea"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(270 20 20)" opacity=".77" fill="#31d478"/><ellipse cx="20" cy="11" rx="5" ry="9" transform="rotate(315 20 20)" opacity=".77" fill="#8ade0a"/></svg><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#ff4964"/><path d="M15 29V12l15-3v17" fill="none" stroke="white" stroke-width="3"/><g fill="white"><ellipse cx="11" cy="29" rx="5.5" ry="4"/><ellipse cx="26" cy="26" rx="5.5" ry="4"/></g></svg><svg viewBox="0 0 40 40"><rect x="1" y="1" width="38" height="38" rx="9" fill="#424449"/><circle cx="20" cy="20" r="13" fill="none" stroke="#bbbfc5" stroke-width="7" stroke-dasharray="3 2"/><circle cx="20" cy="20" r="8" fill="none" stroke="#eceef2" stroke-width="2"/></svg><i></i><svg viewBox="0 0 40 40"><path d="M5 5h12l4 4h16v25H3V5" fill="#3b96e7"/><rect x="2" y="12" width="36" height="23" rx="3" fill="#71ccff"/></svg><svg viewBox="0 0 40 40"><path d="M6 6h28l-4 30H10z" stroke="white" fill="#ebebf6" opacity=".9"/><ellipse cx="20" cy="6" rx="14" ry="4" fill="#a4a6b7" stroke="white"/></svg></div>
+</div>
+<div class="ucoach">
+<div class="ustep"><span class="ucap" id="uStep"></span><button id="uPlay">▶ &nbsp;Watch demo</button></div>
+<div aria-live="polite" aria-atomic="true"><h3 id="uTask"></h3><p id="uText"></p></div>
+<div id="uActions"></div>
+</div>
+</div>
+<div class="udevice">
+<div class="ustatus"><span class="ucap">MODULE DISPLAY</span><span id="uStatus"></span></div>
+<div class="uhardware">
+<div class="ulcd"><canvas id="uLCD" width="240" height="240" role="img"></canvas></div>
+<div class="ucontrols"><div class="ufnbox"><button id="uFN" aria-label="FN, cancel"></button>FN</div>
+<div class="udialbox"><div><button id="uLeft" aria-label="Turn encoder left">‹</button><button id="uKnob" aria-label="Encoder"><i></i></button><button id="uRight" aria-label="Turn encoder right">›</button></div>ENCODER</div></div>
+</div><div id="uHint"></div></div>
+</div>
+<div class="unote"><span>Simulation only. Sample files stay in this page. No hardware is connected.</span><span id="uNote"></span></div>
+</div></dialog>
+<script>
+(()=>{
+'use strict';
+const el=id=>document.getElementById(id),d=el('transfer'),desk=el('uDesk'),lcd=el('uLCD'),ctx=lcd.getContext('2d'),knob=el('uKnob'),drive=el('uDrive'),side=el('uSideDrive'),ghost=el('uGhost'),files=el('uFiles'),actions=el('uActions');
+const modes=['presets','firmware','app'],hashes=['#import-presets','#update-firmware','#change-app'];
+const presets=[{name:'DAWN',slot:1},{name:'TIDE',slot:3},{name:'NOVA',slot:8}];
+const glyphs={"0": [62, 97, 93, 67, 62], "1": [0, 66, 127, 64, 0], "2": [98, 81, 73, 73, 70], "3": [65, 73, 73, 73, 54], "4": [24, 20, 18, 127, 16], "5": [79, 73, 73, 73, 49], "6": [62, 73, 73, 73, 48], "7": [1, 113, 9, 5, 3], "8": [54, 73, 73, 73, 54], "9": [6, 73, 73, 73, 62], " ": [0, 0, 0, 0, 0], "A": [126, 9, 9, 9, 126], "B": [127, 73, 73, 73, 54], "C": [62, 65, 65, 65, 34], "D": [127, 65, 65, 65, 62], "E": [127, 73, 73, 73, 65], "F": [127, 9, 9, 9, 1], "G": [62, 65, 73, 73, 58], "H": [127, 8, 8, 8, 127], "I": [65, 65, 127, 65, 65], "J": [48, 64, 65, 63, 1], "K": [127, 8, 20, 34, 65], "L": [127, 64, 64, 64, 64], "M": [127, 2, 12, 2, 127], "N": [127, 2, 4, 8, 127], "O": [62, 65, 65, 65, 62], "P": [127, 9, 9, 9, 6], "Q": [62, 65, 81, 33, 94], "R": [127, 9, 25, 41, 70], "S": [70, 73, 73, 73, 49], "T": [1, 1, 127, 1, 1], "U": [63, 64, 64, 64, 63], "V": [31, 32, 64, 32, 31], "W": [63, 64, 56, 64, 63], "X": [99, 20, 8, 20, 99], "Y": [3, 4, 120, 4, 3], "Z": [97, 81, 73, 69, 67], ".": [0, 0, 96, 96, 0], "-": [8, 8, 8, 8, 8]};
+const pad=n=>String(n).padStart(2,'0'),slot=n=>'P'+pad(n);
+function paint(lines){
+ ctx.fillStyle='#000';ctx.fillRect(0,0,240,240);
+ for(const [y,s,text,red] of lines){
+  ctx.fillStyle=red?'#ff3732':'#fff';
+  let x=Math.floor((240-(6*text.length-1)*s)/2);
+  for(const letter of text){
+   (glyphs[letter]||[]).forEach((col,i)=>{for(let j=0;j<7;j++)if(col&(1<<j))ctx.fillRect(x+s*i,y+s*j,s,s)});
+   x+=6*s;
+  }
+ }
+ lcd.setAttribute('aria-label',lines.map(row=>row[2]).join('. '));
+}
+const boot=()=>paint([[24,3,'PAPAYA-BOOT'],[90,2,'DRAG PAPAYA OR PMP'],[120,2,'TO PAPAYA-BOOT'],[150,2,'FOLLOW THE DISPLAY'],[211,2,'DO NOT UNPLUG',1]]);
+const msg=(a,b,c)=>paint([[30,3,a],[105,2,b],[190,2,c]]);
+let mode,stage,examples,picked,queue,bank,group,target,saved,auto,attempt=0,drag,hold=0,frame=0;
+const busy=()=>['copy','saving','verify'].includes(stage);
+const slots=()=>queue.map(f=>slot(f.slot)).join(', ');
+const demoFile=()=>mode==='app'?'ExampleApp.papaya':'HotToGo_0.0.396.papaya';
+function later(ms,fn){const n=attempt;setTimeout(()=>{if(attempt===n&&d.open)fn()},ms)}
+function status(s){el('uStatus').textContent=s}
+function guide(step,head,text,hint,buttons=[]){
+ el('uStep').textContent='STEP '+pad(step)+' / 04';
+ el('uTask').textContent=head;el('uText').textContent=text;el('uHint').textContent=hint;
+ actions.replaceChildren();
+ for(const [title,fn] of buttons){const b=document.createElement('button');b.textContent=title;b.onclick=fn;actions.append(b)}
+ if(matchMedia('(max-width:790px)').matches&&['choose','verify','saved','done'].includes(stage)){
+  later(30,()=>d.querySelector('.udevice').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}));
+ }
+ const review=stage==='choose',confirm=stage==='confirm',ready=stage==='ready';
+ knob.disabled=el('uFN').disabled=auto||!(review||confirm);
+ for(const id of ['uLeft','uRight'])el(id).disabled=auto||!review;
+ knob.classList.toggle('active',review||confirm);
+ drive.disabled=side.disabled=auto||!(ready||stage==='saved');
+ el('uAll').disabled=auto||!ready;
+ for(const b of files.children)b.disabled=auto||!ready;
+ for(const b of actions.children)b.disabled=auto;
+ el('uPlay').textContent=auto?'■  Stop demo':'▶︎  Watch demo';
+}
+function clearDrag(){
+ drag=null;ghost.hidden=true;drive.classList.remove('uover');side.classList.remove('uover');
+}
+function stopHold(){cancelAnimationFrame(frame);knob.classList.remove('holding');hold=0}
+function reset(next=mode,play=false){
+ attempt++;clearDrag();stopHold();auto=play;mode=next;stage='ready';group=false;saved=[];queue=[];
+ bank={3:'ECHO'};examples=mode==='presets'?presets:[{file:demoFile()}];
+ picked=new Set(examples);el('uCopy').hidden=true;drive.hidden=side.hidden=false;
+ el('uAll').hidden=examples.length<2;
+ d.querySelectorAll('[data-u]').forEach(b=>b.setAttribute('aria-pressed',String(mode===b.dataset.u)));
+ el('uNote').textContent=mode==='presets'?'BOOT397  /  1–16 PRESETS':'ONE .PAPAYA PER SESSION';
+ files.replaceChildren();
+ for(const f of examples){
+  const b=document.createElement('button'),name=f.file||slot(f.slot)+'_'+f.name+'.pmp';
+  b.innerHTML='<svg viewBox="0 0 22 27" aria-hidden="true"><path fill="#fff" stroke="#b5bbc5" d="M2 1h12l6 6v19H2Z"/><path fill="#cccfd5" d="M13 1v7h7"/><rect y="12" width="22" height="10" rx="2" fill="'+(f.file?'#8045d9':'#ed7524')+'"/><path d="M4 17h3l2-3 3 6 2-3h4" stroke="#fff" fill="none" stroke-width="1.5"/></svg>'+name+'<small>'+(f.file?'653 KB':'18 KB')+'</small>';
+  b.onpointerdown=e=>startDrag(e,b,f);
+  b.onclick=e=>{if(e.detail===0)select(f,e.ctrlKey||e.metaKey||e.shiftKey)};
+  files.append(b);
+ }
+ selectAll();status('Connected');boot();
+ if(d.scrollTop>0)d.scrollTop=0;
+ if(play)later(900,showDrag);
+}
+function selectAll(){picked=new Set(examples);selection()}
+function select(f,multi){
+ if(!multi)picked.clear();
+ if(picked.has(f))picked.delete(f);else picked.add(f);
+ selection();
+}
+function selection(){
+ [...files.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(picked.has(examples[i]))));
+ const n=picked.size,isP=mode==='presets';
+ el('uCount').textContent=n+' of '+examples.length+' selected';
+ const title=isP?'Drag '+(n===3?'all three presets':n===1?'one preset':n?'two presets':'a selection')+' to PAPAYA‑BOOT':mode==='app'?'Install another app':'Update HotToGo';
+ const text=isP?'Drag a blue row onto the orange drive. Click one file to import it alone, or use Select all for the full example.':mode==='app'?'Drag the example app onto the drive. On hardware, back up presets first and choose a compatible .papaya file. Switching apps replaces the running app.':'Drag the HotToGo .papaya file to the drive. Use the correct firmware for your module and copy it in a separate session from presets.';
+ guide(1,title,text,isP?'The three examples come from P01, P03 and P08. P03 already contains ECHO.':mode==='app'?'ExampleApp is a fictional app for practice.':'Use one .papaya file. Leave the cable connected until restart.',n?[['Copy '+(n===1?'file':n+' files')+' to drive',copy]]:[]);
+}
+function point(x,y,over){
+ const r=desk.getBoundingClientRect();ghost.hidden=false;ghost.dataset.type=mode==='presets'?'PMP':'APP';ghost.classList.toggle('multiple',picked.size>1);ghost.style.left=(x-r.left)+'px';ghost.style.top=(y-r.top)+'px';ghost.querySelector('b').textContent=picked.size;
+ drive.classList.toggle('uover',over===drive);side.classList.toggle('uover',over===side);
+}
+function startDrag(e,b,f){
+ if(auto||stage!=='ready'||e.button!==0||!e.isPrimary)return;
+ b.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,x:e.clientX,y:e.clientY,f,multi:e.ctrlKey||e.metaKey||e.shiftKey};
+}
+function hit(x,y){return [drive,side].find(b=>{const r=b.getBoundingClientRect();return r.width&&x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom})}
+files.onpointermove=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+ if(!picked.has(drag.f))select(drag.f,false);
+ drag.moved=true;point(e.clientX,e.clientY,hit(e.clientX,e.clientY));
+};
+files.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ const {moved,f,multi}=drag;clearDrag();
+ if(!moved)select(f,multi);else if(hit(e.clientX,e.clientY))copy();
+};
+files.onpointercancel=clearDrag;
+d.ondragover=d.ondrop=e=>{e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='none'};
+function showDrag(){
+ const a=files.firstElementChild.getBoundingClientRect(),b=drive.getBoundingClientRect(),start=performance.now(),n=attempt;
+ function move(now){
+  if(!d.open||attempt!==n)return;
+  const t=Math.min(1,(now-start)/1550),v=t*t*(3-2*t);
+  point((a.x+a.width*.4)*(1-v)+(b.x+b.width*.44)*v,(a.y+a.height*.46)*(1-v)+(b.y+b.height*.48)*v-27*Math.sin(Math.PI*v),t>.88?drive:null);
+  if(t<1)requestAnimationFrame(move);else later(390,()=>{clearDrag();copy()});
+ }
+ requestAnimationFrame(move);
+}
+function copy(){
+ if(stage==='saved')return eject();
+ if(stage!=='ready'||!picked.size)return;
+ stage='copy';queue=examples.filter(f=>picked.has(f));status('Copying');
+ const isP=mode==='presets',label=queue.length===1?'1 file':queue.length+' files';
+ guide(2,'Copying '+label,'Wait for the transfer to finish. Keep USB and power connected.',isP?'Files are staged before you choose where to save them.':'The module checks the image before it restarts.');
+ el('uCopyText').textContent='Copying '+label+' to PAPAYA‑BOOT';el('uCopy').hidden=false;
+ const n=attempt,start=performance.now();
+ function progress(now){
+  if(attempt!==n||!d.open)return;
+  const v=Math.min(1,(now-start)/1700);el('uMeter').value=v*100;
+  if(v<1)requestAnimationFrame(progress);else{
+   el('uCopy').hidden=true;
+   if(isP){msg('PMP','READING PRESETS','PLEASE WAIT');later(650,()=>choose(queue.length>1))}
+   else{
+    stage='verify';status('Verifying');
+    guide(3,'Wait for automatic restart','Keep the module connected while it checks the image. The drive disappears automatically.','Do not unplug or power off during the update.');
+    later(3000,()=>{drive.hidden=side.hidden=true;finish()});
+   }
+  }
+ }
+ requestAnimationFrame(progress);
+}
+function choose(all){
+ group=all;target=queue[0].slot;
+ for(let i=0;i<16&&bank[target];i++)target=target%16+1;
+ review(false);
+}
+function turn(delta){
+ if(stage!=='choose'||auto)return;
+ if(group)return choose(false);
+ target=(target-1+delta+16)%16+1;review(false);
+}
+function review(confirm){
+ stage=confirm?'confirm':'choose';status('Connected');
+ const f=queue[0],many=queue.length,replace=group?queue.filter(x=>bank[x.slot]).length:!!bank[target];
+ if(group){
+  const mask=Array.from({length:16},(_,i)=>queue.some(q=>q.slot===i+1)?'X':'-').join('');
+  paint([[10,3,'IMPORT ALL'],[50,2,many+' SAME SLOTS'],[76,2,mask],[107,2,'REPLACE '+replace+(replace===1?' PRESET':' PRESETS'),replace],[138,2,confirm?'HOLD TO CONFIRM':'CLICK TO CHOOSE'],[169,2,confirm?'SAME SLOT NUMBERS':'TURN FOR ONE BY ONE'],[206,2,'FN TO CANCEL']]);
+ }else paint([[16,3,'IMPORT PMP'],[63,2,'FROM '+slot(f.slot)+' '+f.name],[95,2,'TO '+slot(target)+' '+(bank[target]||'EMPTY')],[130,2,confirm?(replace?'REPLACE PRESET':'SAVE PRESET'):'TURN TO SELECT',replace],[170,2,confirm?'HOLD TO CONFIRM':'CLICK TO CHOOSE'],[208,2,'FN TO CANCEL']]);
+ const info=group?'Keep the original slots ('+slots()+'). '+(replace?'TIDE will replace ECHO in P03.':'All destinations are empty.'):f.name+' → '+slot(target)+'. '+(replace?'This replaces '+bank[target]+'.':'This slot is empty.');
+ guide(3,confirm?'Hold the encoder for one second':group?'Choose how to import':'Choose a slot for '+f.name,info+' '+(confirm?'Hold to save, or press FN to cancel.':group?'Click the encoder for Import All, or turn it to set individual destinations.':'Use the arrows to move, then click the encoder.'),confirm?'Release after the ring fills.':group?'Each X on the display marks a destination from P01 to P16.':'Use ‹ and › to turn the encoder. FN cancels this file.',confirm?[['Hold to save',()=>{}],['Cancel',cancel]]:[['Click encoder',()=>review(true)],...(group?[['One by one',()=>choose(false)]]:many>1&&!saved.length?[['Import all',()=>choose(true)]]:[]),['Cancel',cancel]]);
+ if(confirm)wireHold(actions.firstChild);
+ if(auto)later(2300,()=>confirm?beginHold():review(true));
+}
+function beginHold(){
+ if(stage!=='confirm'||hold)return;
+ hold=performance.now();knob.classList.add('holding');
+ const n=attempt;
+ function fill(now){
+  if(!hold||attempt!==n||!d.open)return;
+  const t=Math.min(1,(now-hold)/1000);knob.style.setProperty('--hold',(360*t)+'deg');
+  if(actions.firstChild)actions.firstChild.style.background='linear-gradient(90deg,#ffd194 '+(100*t)+'%,#ff8744 0)';
+  if(t<1)frame=requestAnimationFrame(fill);else{stopHold();save()}
+ }
+ frame=requestAnimationFrame(fill);
+}
+function wireHold(b){
+ b.style.touchAction='none';
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onpointerdown=e=>{if(!auto&&e.button===0&&stage==='confirm'){b.setPointerCapture(e.pointerId);beginHold()}};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>{if(stage==='confirm'&&!auto){stopHold();if(actions.firstChild)actions.firstChild.style.background=''}};
+ b.onkeydown=e=>{if(stage==='confirm'&&[' ','Enter'].includes(e.key)){e.preventDefault();if(!e.repeat)beginHold()}};
+ b.onkeyup=e=>{if(stage==='confirm'&&[' ','Enter'].includes(e.key)){e.preventDefault();b.onpointerup()}};
+ b.onblur=()=>{if(!auto)b.onpointerup()};
+}
+function save(){
+ const batch=group?queue.slice():[queue[0]],one=slot(target);
+ for(const item of batch){const dest=group?item.slot:target;bank[dest]=item.name;saved.push(slot(dest)+' '+item.name)}
+ queue.splice(0,batch.length);
+ stage='saving';status('Writing');msg('SAVING','DO NOT UNPLUG','PLEASE WAIT');
+ guide(3,'Saving to Papaya Mango','Wait for SAVED before disconnecting.','Writing '+batch.length+' preset'+(batch.length>1?'s':'')+'.');
+ later(1100,()=>{
+  msg('SAVED',group?batch.length+' PRESETS SAVED':'SAVED TO '+one,queue.length?'NEXT PRESET':'COPY PMP OR RESTART');
+  if(queue.length){later(760,()=>choose(false));return}
+  savedStep();
+ });
+}
+function savedStep(){
+ stage='saved';status('Saved');
+ guide(4,'Eject and restart',saved.join('  ·  ')+'. Eject the drive in Finder, then restart normally without holding a button.','After startup, use LOAD to open an imported preset.',[['Eject & restart',eject]]);
+ if(auto)later(2400,eject);
+}
+function cancel(){
+ if(auto||busy())return;
+ stopHold();if(group)queue=[];else queue.shift();
+ if(queue.length)return choose(false);
+ if(saved.length){msg('CANCELLED','NO CHANGES','COPY PMP OR RESTART');return savedStep()}
+ reset();msg('CANCELLED','NO CHANGES','COPY PMP OR RESTART');status('Cancelled');
+}
+function eject(){
+ if(stage!=='saved')return;
+ drive.hidden=side.hidden=true;finish();
+}
+function finish(){
+ auto=false;stage='done';status('Restarted');
+ const isP=mode==='presets';
+ msg(mode==='app'?'EXAMPLEAPP':'HOTTOGO',isP?'LOAD PRESET':mode==='app'?'EXAMPLE ONLY':'0.0.396','SIMULATION ONLY');
+ guide(4,isP?'Import complete':mode==='app'?'App changed':'Firmware updated',isP?saved.join('  ·  ')+'. Use LOAD to recall a saved preset. This exercise leaves the main simulator unchanged.':mode==='app'?'The example app has started. To return to HotToGo, repeat the process with the HotToGo .papaya file.':'The module restarted. Open INFO on the hardware to verify the app version matches the file you copied.','This is a simulated result. No files were written to your computer.',[['Try again',()=>reset()],['Back to simulator',leave]]);
+}
+function leave(){
+ if(hashes.includes(location.hash))history.replaceState(null,'',location.pathname+location.search);
+ d.close();el('uOpen').focus({preventScroll:true})
+}
+function visit(){
+ const index=hashes.indexOf(location.hash);
+ if(index<0){if(d.open)d.close();return}
+ if(!d.open){d.showModal();el('uMark').getContext('2d').drawImage(el('smile'),0,0);d.scrollTop=0}
+ reset(modes[index]);
+}
+el('uOpen').onclick=()=>{history.pushState(null,'',hashes[0]);visit()};
+d.querySelectorAll('[data-u]').forEach((b,i)=>b.onclick=()=>{history.replaceState(null,'',hashes[i]);reset(modes[i])});
+d.oncancel=e=>{e.preventDefault();leave()};d.onclose=()=>{attempt++;clearDrag();stopHold();auto=false};
+// Keep musical shortcuts isolated, including when a button loses focus during a transfer.
+for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{
+ if(d.open&&!d.contains(e.target))e.stopPropagation();
+},true);
+d.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='a'&&stage==='ready'&&!auto){e.preventDefault();selectAll()}
+ if(stage==='choose'&&['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();turn(e.key==='ArrowLeft'?-1:1)}
+ e.stopPropagation();
+});
+d.addEventListener('keyup',e=>e.stopPropagation());
+el('uAll').onclick=selectAll;el('uBack').onclick=leave;el('uReset').onclick=()=>reset();
+el('uPlay').onclick=()=>reset(mode,!auto);drive.onclick=side.onclick=copy;
+el('uLeft').onclick=()=>turn(-1);el('uRight').onclick=()=>turn(1);
+el('uFN').onclick=cancel;knob.onclick=()=>{if(stage==='choose')review(true)};
+knob.onwheel=e=>{if(stage==='choose'){e.preventDefault();turn(e.deltaY>0?1:-1)}};
+wireHold(knob);window.addEventListener('blur',()=>{if(!auto)stopHold();clearDrag()});
+window.addEventListener('hashchange',visit);visit();
 })();
 </script>
 </html>
