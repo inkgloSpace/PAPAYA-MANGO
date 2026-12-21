@@ -18,6 +18,12 @@ Rather than being limited to a fixed set of functions, Papaya Mango derives its 
 - Rotary encoder and function button interface
 - Eurorack-compatible form factor
 
+## Papaya 101
+
+Practice importing presets, updating firmware and changing apps on a virtual Papaya Mango. Drag sample files from a simulated Mac desktop to the PAPAYA-BOOT drive and follow the module display.
+
+**[Launch Papaya 101](https://inkglospace.github.io/PAPAYA-MANGO/Papaya%20101/index.html)** · [Read the USB guide](Papaya%20101/README.md)
+
 ## Firmware Applications
 
 ### Hot to Go
