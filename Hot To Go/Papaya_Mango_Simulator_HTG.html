@@ -400,15 +400,26 @@ const pmpCodec=(()=>{
   const op=bits(8,ops.indexOf(c.OP)*12+cross.indexOf(c.SOURCE),215);
   scalar('THRESH',7,100);
   if(!writing)Object.assign(c,{CYCLE:cycle%65,OP:ops[Math.floor(op/12)],SOURCE:cross[op%12],'EU-TAIL':Math.floor(pair/2145)});
-  check(a[12]&2,'Unsupported legacy channel format.');
-  const level=bits(3,levels.indexOf(c.mod.LEVEL||'NONE'),5);
-  let mods=bits(19,targets.reduceRight((v,k)=>v*5+sources.indexOf(c.mod[k]||'NONE'),0),5**8-1);
-  const controls=bits(4,+(env===5)+(shape===14?2*midiIn.indexOf(c.MIDISRC):0)+(c.EDGE==='SOFT'?8:0));
-  if(!writing){
-   c.mod.LEVEL=levels[level];
-   for(const k of targets){c.mod[k]=sources[mods%5];mods=Math.floor(mods/5)}
-   if(controls&1)c.GATESRC='MIDI';
-   c.MIDISRC=midiIn[controls>>1&3];c.EDGE=controls&8?'SOFT':'HARD'
+  // The same 26 bits carry either channel controls (flag 0x02) or
+  // original inline MIDI fields. Match firmware decodeLibraryChannelV1.
+  if(a[12]&2){
+   const level=bits(3,levels.indexOf(c.mod.LEVEL||'NONE'),5);
+   let mods=bits(19,targets.reduceRight((v,k)=>v*5+sources.indexOf(c.mod[k]||'NONE'),0),5**8-1);
+   const controls=bits(4,+(env===5)+(shape===14?2*midiIn.indexOf(c.MIDISRC):0)+(c.EDGE==='SOFT'?8:0));
+   if(!writing){
+    c.mod.LEVEL=levels[level];
+    for(const k of targets){c.mod[k]=sources[mods%5];mods=Math.floor(mods/5)}
+    if(controls&1)c.GATESRC='MIDI';
+    c.MIDISRC=midiIn[controls>>1&3];c.EDGE=controls&8?'SOFT':'HARD'
+   }
+  }else{
+   check(!writing);
+   c.MIDIOUT=midiOut[bits(1,0)];
+   c.MIDICHAN=bits(4,0)+1;c.MIDINOTE=bits(7,0);
+   c.MIDIVELOC=bits(7,0);c.MIDIGATE=bits(7,0,100);
+   check(c.MIDIVELOC>=1&&c.MIDIGATE>=1);
+   c.MIDISRC='NOTE';c.EDGE='HARD';c.mod.LEVEL='NONE';
+   for(const k of targets)c.mod[k]='NONE'
   }
   let depth=bits(31,euTargets.reduceRight((v,k)=>v*205+sources.indexOf(c.mod[k]||'NONE')*41+((c.depth[k]??100)+100)/5,0),205**4-1);
   if(!writing)for(const k of euTargets){
@@ -452,10 +463,15 @@ const pmpCodec=(()=>{
    if(a[12]&4){
     const word=v.getUint32(midi,true);c.TRANSPOSE=word>>27;
     let p=word&0x7ffffff;
-    check(Math.abs(c.TRANSPOSE)<=12&&p<3*16*128*127*100);
+    // Before MIDI CC support (flag 0x08), firmware accepts the old
+    // high-band TRIG words and folds them into the two-mode state space.
+    const midiStateCount=16*128*127*100,ccSemantics=!!(a[12]&8);
+    check(Math.abs(c.TRANSPOSE)<=12&&p<(ccSemantics?3:4)*midiStateCount);
+    if(!ccSemantics)p%=2*midiStateCount;
     c.MIDIGATE=p%100+1;p=Math.floor(p/100);c.MIDIVELOC=p%127+1;p=Math.floor(p/127);
     const note=p%128;p=Math.floor(p/128);c.MIDICHAN=p%16+1;c.MIDIOUT=midiOut[Math.floor(p/16)];
-    if(!(a[12]&8)&&c.MIDIOUT==='CC')c.MIDIOUT='OFF';
+    // The trailer replaces inline MIDI data, not only the active mode.
+    c.MIDINOTE=60;c.MIDICC=0;
     if(c.MIDIOUT==='CC'||shape===14&&c.MIDISRC==='CC')c.MIDICC=note;else c.MIDINOTE=note
    }
    for(let j=0;j<64;j++){c.tie[j]=!!(a[m+(j>>3)]&(1<<(j&7)));c.slew[j]=!!(a[m+8+(j>>3)]&(1<<(j&7)))}
