@@ -45,10 +45,23 @@ Key features include:
 - Real-time waveform visualization (MINISCOPE)
 - Preset storage and recall
 
+## Papaya Mango SDK
+
+Build your own native applications in C or C++ for Papaya Mango. The SDK provides direct hardware access, optional peripheral drivers, example applications, and tools to build and package firmware as `.papaya` files for installation over USB.
+
+**[Explore the SDK](SDK/README.md)** · [Getting started](SDK/docs/DEVELOPER_GUIDE.md) · [Hardware reference](SDK/docs/HARDWARE_REFERENCE.md)
+
+The SDK is available under the [MIT License](SDK/LICENSE), including for commercial and closed-source applications.
+
+## Hardware documentation
+
+[Reference schematic (PDF)](Hardware/Papaya_Mango_Schematic.pdf)
+
 ## About This Repository
 
 This repository serves as the central software hub for Papaya Mango and is intended to host:
 
 - **Firmware Apps** — Embedded applications developed for the Papaya Mango hardware.
 - **Software Simulators** — Interactive software implementations for exploring individual apps without requiring physical hardware.
+- **SDK** — Tools, drivers and examples for building independent applications.
 - **Documentation** — Technical references, application specifications, and user guides.

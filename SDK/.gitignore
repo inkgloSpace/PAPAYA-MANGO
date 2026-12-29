@@ -1,0 +1,7 @@
+/build/
+/out/
+__pycache__/
+*.elf
+*.map
+*.bin
+*.papaya
