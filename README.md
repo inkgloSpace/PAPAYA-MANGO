@@ -51,6 +51,8 @@ Build your own native applications in C or C++ for Papaya Mango. The SDK provide
 
 **[Explore the SDK](SDK/README.md)** · [Getting started](SDK/docs/DEVELOPER_GUIDE.md) · [Hardware reference](SDK/docs/HARDWARE_REFERENCE.md)
 
+SDK 0.2.0 adds automatically generated application identities and persistent presets with USB import/export. See the [preset storage guide](SDK/docs/STORAGE.md) for the API, file format and bootloader compatibility.
+
 The SDK is available under the [MIT License](SDK/LICENSE), including for commercial and closed-source applications.
 
 ## Hardware documentation

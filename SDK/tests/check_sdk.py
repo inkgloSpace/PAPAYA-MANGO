@@ -27,8 +27,10 @@ for i, name in enumerate(("Smoke","Controls","CV","MIDI","Analog","Realtime","Gr
     run(py, "tests/verify_smoke.py", build/f"SDK{name}.bin",
         build/f"SDK{name}.papaya", hex(0x80000000+i))
     run(py, "tools/inspect_package.py", build/f"SDK{name}.papaya", "--hardware-revision", 1)
+run(py, "tools/inspect_package.py", build/"SDKStorage.papaya", "--hardware-revision", 1)
 run(py, "tests/test_pack.py")
 run(py, "tests/test_inspect.py")
+run(py, "tests/test_preset_format.py")
 run(py, "tests/test_registry.py")
 run(py, "tests/test_template.py", "--cmake", args.cmake, "--generator", args.generator)
 # Local compiler, not the ARM cross-compiler.
@@ -39,6 +41,7 @@ host_tests = {
     "time_cv": ["cv_state","period"],
     "midi": ["midi_state"],
     "calibration": ["calibration_state"],
+    "dynamic_storage": ["dynamic_storage"],
 }
 for name, sources in host_tests.items():
     executable = build/f"host_{name}"
@@ -60,6 +63,7 @@ if args.mmio:
         run("arm-none-eabi-objcopy","-O","binary",elf,binary)
         return elf,binary
     run(py,"tests/test_cpp_mmio.py",build/"SDKCPPProbe.elf",build/"SDKCPPProbe.bin")
+    run(py,"tests/test_storage_mmio.py",build/"SDKStorageProbe.elf",fixture)
     run(py,"tests/test_preview_mmio.py",build/"SDKControls.bin")
     for lib, profile in (("papaya",["--rt-clock"]),("papaya_hsi",[])):
         elf,binary=probe(f"graphics_{lib}",lib,["tests/graphics_probe.c"])

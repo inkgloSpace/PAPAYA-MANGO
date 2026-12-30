@@ -1,5 +1,5 @@
 # Hardware reference
-This reference describes the Papaya Mango v1 hardware interface. Verify the supported board revision before targeting physical hardware. See the [reference schematic](../../Hardware/Papaya_Mango_Schematic.pdf) for circuit context; it is not a fabrication package.
+This reference describes the Papaya Mango v1 hardware interface. Verify the supported board revision before targeting physical hardware. See the [reference schematic](https://github.com/inkgloSpace/PAPAYA-MANGO/blob/main/Hardware/Papaya_Mango_Schematic.pdf) for circuit context; it is not a fabrication package.
 
 ## MCU and buses
 

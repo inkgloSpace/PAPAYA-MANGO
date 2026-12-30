@@ -1,13 +1,14 @@
 #include "spi1_private.h"
 #include "registers.h"
 #include "clock_config.h"
+#include "storage_pool.h"
 #define SPI1 0x40013000u
 #define CR1 REG32(SPI1)
 #define SR REG32(SPI1+8u)
 #define DR8 REG8(SPI1+12u)
 #define DR16 (*(volatile uint16_t*)(uintptr_t)(SPI1+12u))
 static const unsigned select_pin[4]={2,5,6,7};
-enum owner { NONE,CAL,DAC };
+enum owner { NONE,CAL,DAC,STORE };
 static enum owner bus;
 static bool wait_sr(uint32_t mask,uint32_t value)
 {for(unsigned n=0;n<100000u;++n)if((SR&mask)==value)return true;return false;}
@@ -38,7 +39,7 @@ static bool byte(uint8_t out,uint8_t *in)
 }
 static bool read_command(uint8_t cmd,bool addressed,uint32_t addr,uint8_t *out,size_t n)
 {
-    if(bus!=CAL||!idle())return false;
+    if((bus!=CAL&&bus!=STORE)||!idle())return false;
     uint8_t dummy;
     gpio_write(GPIOC,13,0);
     bool ok=byte(cmd,&dummy);
@@ -76,7 +77,7 @@ void spi1_cal_end(void)
 papaya_status_t spi1_dac_begin(void)
 {
     if(!papaya_platform_ready())return PAPAYA_NOT_INITIALIZED;
-    if(bus==CAL)return PAPAYA_BUSY;
+    if(bus==CAL||bus==STORE)return PAPAYA_BUSY;
     setup(true);bus=DAC;return PAPAYA_OK;
 }
 bool spi1_dac_frame(const uint16_t codes[8])
@@ -163,4 +164,67 @@ bool spi1_dac_frame_rt(const uint16_t codes[8],uint32_t deadline)
 fail:
     inactive();CR1&=~(1u<<6);
     return false;
+}
+
+/* Explicit stopped-DAC storage ownership. No storage path runs in the
+ * sample ISR; the existing DAC frame/RT implementation is unchanged. */
+void spi1_dac_end(void)
+{
+    if(bus!=DAC)return;
+    inactive();CR1&=~(1u<<6);bus=NONE;
+}
+papaya_status_t spi1_store_begin(void)
+{
+    if(!papaya_platform_ready())return PAPAYA_NOT_INITIALIZED;
+    if(bus!=NONE)return PAPAYA_BUSY;
+    setup(false);bus=STORE;uint8_t id[3],status;
+    if(!read_command(0x9F,false,0,id,3)||id[0]!=0xEF||id[1]!=0x40||id[2]!=0x18||
+       !read_command(0x05,false,0,&status,1)||(status&1u)){
+        spi1_store_end();return PAPAYA_IO_ERROR;
+    }
+    return PAPAYA_OK;
+}
+void spi1_store_end(void)
+{
+    if(bus!=STORE)return;
+    inactive();CR1&=~(1u<<6);bus=NONE;
+}
+bool spi1_store_read(void *ctx,uint32_t off,void *data,size_t n)
+{
+    (void)ctx;
+    return bus==STORE&&data&&papaya_pool_range(off,n)&&
+        read_command(0x03,true,PAPAYA_STORAGE_POOL_BASE+off,data,n);
+}
+static bool store_enable(void)
+{
+    uint8_t status;
+    return bus==STORE&&read_command(5,false,0,&status,1)&&!(status&1u)&&
+        read_command(6,false,0,NULL,0)&&read_command(5,false,0,&status,1)&&(status&3u)==2u;
+}
+static bool store_wait(void)
+{
+    uint32_t start=papaya_cycles(),limit=papaya_core_hz();uint8_t status;
+    for(unsigned n=0;n<2000000u;n++){
+        if((uint32_t)(papaya_cycles()-start)>limit||!read_command(5,false,0,&status,1))return false;
+        if(!(status&1u))return !(status&2u);
+    }
+    return false;
+}
+bool spi1_store_program(void *ctx,uint32_t off,const void *data,size_t n)
+{
+    (void)ctx;
+    if(bus!=STORE||!data||!papaya_pool_range(off,n)||n>256u-(off&255u)||!store_enable()||!idle())return false;
+    uint8_t dummy;uint32_t a=PAPAYA_STORAGE_POOL_BASE+off;
+    gpio_write(GPIOC,13,0);bool ok=byte(2,&dummy);
+    for(int shift=16;shift>=0&&ok;shift-=8)ok=byte((uint8_t)(a>>shift),&dummy);
+    const uint8_t *p=data;for(size_t i=0;i<n&&ok;i++)ok=byte(p[i],&dummy);
+    if(!idle())ok=false;
+    gpio_write(GPIOC,13,1);
+    return ok&&store_wait();
+}
+bool spi1_store_erase(void *ctx,uint32_t off)
+{
+    (void)ctx;
+    return bus==STORE&&!(off&4095u)&&papaya_pool_range(off,4096)&&store_enable()&&
+        read_command(0x20,true,PAPAYA_STORAGE_POOL_BASE+off,NULL,0)&&store_wait();
 }

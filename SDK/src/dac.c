@@ -1,6 +1,7 @@
 #include "papaya/dac.h"
 #include "calibration_state.h"
 #include "spi1_private.h"
+#include "papaya/timer.h"
 static papaya_dac_range_t configured[8];
 static volatile bool started;
 static bool ranges_set;
@@ -52,6 +53,16 @@ papaya_status_t papaya_dac_zero(void)
     return papaya_dac_write(zero);
 }
 
+papaya_status_t papaya_dac_stop(void)
+{
+    uint32_t ipsr;
+    __asm volatile("mrs %0,ipsr":"=r"(ipsr));
+    if(ipsr||rt_owned)return PAPAYA_BUSY;
+    papaya_timer_stats_t stats;if(papaya_timer_stats(&stats)!=PAPAYA_OK||stats.running)return PAPAYA_BUSY;
+    papaya_status_t r=papaya_dac_zero();
+    if(r!=PAPAYA_OK)return r;
+    started=false;spi1_dac_end();return PAPAYA_OK;
+}
 papaya_status_t papaya_dac_encode(unsigned channel,int32_t mv,uint16_t *code)
 {
     if(!code||channel>=8u)return PAPAYA_INVALID_ARGUMENT;

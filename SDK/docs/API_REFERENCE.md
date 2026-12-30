@@ -1,5 +1,5 @@
 # API reference
-The SDK implements these functions in static Papaya libraries. Include headers from `include/papaya/`. The source API is versioned independently of application firmware and may evolve in the 0.x series.
+The static Papaya SDK libraries implement these functions. Include headers from `include/papaya/`. Check the SDK version when building or distributing an application.
 
 ## Status codes
 All functions returning `papaya_status_t` use these values.
@@ -91,7 +91,7 @@ ADC1 and DMA2 Stream0 Channel0 are reserved. Four 12-bit raw samples are acquire
 `papaya_cv_snapshot_t.raw[4]` contains converter codes 0–4095. Positive input voltage decreases the raw code. `captured_cycles` records the read time using the wrapping core cycle counter, not the analog sample time. Repeated reads can return the same scan; the channels are scanned sequentially, not simultaneously. Use the calibration API below for voltage conversion. Reinitialize after a fault; do not use a snapshot returned with a failed status.
 
 ## MIDI — midi.h
-USART1 uses the module's TRS MIDI interface at 31,250 bps, 8N1. Initialize the platform and timebase before MIDI. The driver owns and enables IRQ 37 without changing the global interrupt mask or unrelated pending interrupts, and uses a 128-byte RX queue and a 128-byte TX queue. Each RX byte carries a TIM5 timestamp. Initialize MIDI before time-sensitive output; choose timer interrupt priority to suit the application. The application must enable global interrupts when ready (for example, `__asm volatile("cpsie i" ::: "memory");`).
+USART1 uses the module's TRS MIDI interface at 31,250 bps, 8N1. Initialize the platform and timebase before MIDI. The driver owns and enables IRQ 37 without changing the global interrupt mask or unrelated pending interrupts, and uses a 128-byte RX queue and a 128-byte TX queue. Each RX byte carries a TIM5 timestamp. Initialize MIDI before time-sensitive output; choose timer interrupt priority to suit the application. The application must enable global interrupts when ready (for example, `__asm volatile("cpsie i" ::: "memory");`). This is intentional: earlier preview builds enabled global interrupts during MIDI initialization.
 
 | Function | Parameters / result |
 |---|---|
@@ -167,3 +167,7 @@ int main(void)
 ```
 
 This illustrates display initialization and drawing; the full [controls example](../examples/controls/main.c) also handles returned status and draws input feedback. See the [real-time example](../examples/realtime/main.c) for scheduled output.
+
+## Persistent presets
+
+The optional **papaya/storage.h** API provides UUID-scoped save, load, list, delete and capacity queries. See [Storage](STORAGE.md) for session ownership, status codes, payload limits, and USB transfer. **papaya_dac_stop()** latches calibrated zero and releases SPI1 after the timer and exclusive DAC writer have stopped.

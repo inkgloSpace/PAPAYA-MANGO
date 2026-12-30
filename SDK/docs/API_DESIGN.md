@@ -17,8 +17,9 @@ An app is a native, standalone Cortex-M4 firmware image. The application links i
 | controls | Encoder and button polling | Foreground |
 | midi | Timestamped RX, typed messages and bounded TX | USART ISR + foreground |
 | calibration | Read and validate unit calibration | Startup, read-only |
+| storage | UUID-owned records and shared preset capacity | Foreground, stopped transport |
 
-The developer owns musical timing, transport, synchronization, synthesis, modulation and application state. Persistent storage writes are not supported in v0.1.0.
+The developer owns musical timing, transport, synchronization, synthesis, modulation and application state. [Storage](STORAGE.md) is optional and requires exclusive SPI1 ownership.
 
 ## Data conventions
 
@@ -41,4 +42,4 @@ The freestanding C++17 runtime supports static initialization and bounded destru
 
 ## Versioning
 
-SDK, application and hardware compatibility versions are independent. The SDK follows semantic versioning; its 0.x source API may change. Installed applications are standalone images and do not dynamically depend on later SDK releases. Use the established `.papaya` update format and [application identity](APPLICATION_IDENTITY.md).
+SDK, application and hardware compatibility versions are independent. The SDK follows semantic versioning; its 0.x source API may change. Installed applications are standalone images and do not dynamically depend on later SDK releases. Use the established .papaya update format and [application identity](APPLICATION_IDENTITY.md). New applications receive a UUID automatically; existing numeric identities retain their legacy compatibility.

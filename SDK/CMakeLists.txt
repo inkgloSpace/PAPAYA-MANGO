@@ -18,7 +18,7 @@ set(PAPAYA_ATEXIT_CAPACITY "16" CACHE STRING "C++ static destructor registration
 if(NOT PAPAYA_ATEXIT_CAPACITY MATCHES "^[1-9][0-9]*$" OR PAPAYA_ATEXIT_CAPACITY GREATER 4096)
   message(FATAL_ERROR "PAPAYA_ATEXIT_CAPACITY must be 1..4096")
 endif()
-set(PAPAYA_SOURCES src/platform.c src/runtime_memory.c src/runtime_atexit.c src/display.c src/font_5x7.c src/controls.c src/controls_state.c src/time.c src/period.c src/cv.c src/cv_state.c src/midi.c src/midi_state.c src/calibration_state.c src/calibration.c src/spi1.c src/dac.c src/timer.c)
+set(PAPAYA_SOURCES src/platform.c src/runtime_memory.c src/runtime_atexit.c src/display.c src/font_5x7.c src/controls.c src/controls_state.c src/time.c src/period.c src/cv.c src/cv_state.c src/midi.c src/midi_state.c src/calibration_state.c src/calibration.c src/spi1.c src/dac.c src/timer.c src/dynamic_storage.c src/storage.c)
 add_library(papaya STATIC ${PAPAYA_SOURCES})
 add_library(papaya_hsi STATIC ${PAPAYA_SOURCES})
 target_compile_definitions(papaya PRIVATE PAPAYA_RT_CLOCK=1)
@@ -82,13 +82,18 @@ function(papaya_application name sources app_id)
   if(APP_RELEASE)
     set(release_arg --release)
   endif()
+  if(app_id MATCHES "-")
+    set(identity_option --app-uuid)
+  else()
+    set(identity_option --app-id)
+  endif()
   set(out "${CMAKE_CURRENT_BINARY_DIR}/${name}")
   file(GENERATE OUTPUT "${out}.package-config" CONTENT
     "${app_id}\n${APP_DISPLAY_NAME}\n${APP_VERSION}\n${APP_HARDWARE_REVISION}\n${APP_RELEASE}\n")
   add_custom_command(OUTPUT "${out}.bin" "${out}.papaya"
     COMMAND "${CMAKE_COMMAND}" -E rm -f "${out}.papaya"
     COMMAND "${CMAKE_OBJCOPY}" -O binary "$<TARGET_FILE:${name}>" "${out}.bin"
-    COMMAND "${Python3_EXECUTABLE}" "${packer}" "${out}.bin" "${out}.papaya" --elf "$<TARGET_FILE:${name}>" --app-id "${app_id}" --app-name "${APP_DISPLAY_NAME}" --app-version "${APP_VERSION}" --hardware-revision "${APP_HARDWARE_REVISION}" ${release_arg}
+    COMMAND "${Python3_EXECUTABLE}" "${packer}" "${out}.bin" "${out}.papaya" --elf "$<TARGET_FILE:${name}>" ${identity_option} "${app_id}" --app-name "${APP_DISPLAY_NAME}" --app-version "${APP_VERSION}" --hardware-revision "${APP_HARDWARE_REVISION}" ${release_arg}
     DEPENDS ${name} "${out}.package-config" "${packer}" "${root}/tools/app_identity.py" "${root}/tools/application_registry.json" VERBATIM)
   add_custom_target(${name}_package ALL DEPENDS "${out}.bin" "${out}.papaya")
 endfunction()
@@ -106,8 +111,14 @@ papaya_application(SDKAnalog examples/analog/main.c 0x80000005 papaya_hsi)
 papaya_application(SDKRealtime examples/realtime/main.c 0x80000006)
 papaya_application(SDKGraphics examples/graphics/main.c 0x80000007)
 papaya_application(SDKCPP examples/cpp/main.cpp 0x80000008)
+papaya_application(SDKStorage examples/storage/main.c 2a8a10bc-2fe8-48d0-8215-16f15a2b6bf0 papaya_hsi VERSION 0.1.0 DISPLAY_NAME "Storage Demo")
 endif()
 option(PAPAYA_BUILD_PROBES "Build software validation probes" OFF)
 if(PAPAYA_BUILD_PROBES)
   papaya_application(SDKCPPProbe tests/cpp_probe.cpp 0x80000009)
+  papaya_application(SDKStorageProbe examples/storage/main.c 2a8a10bc-2fe8-48d0-8215-16f15a2b6bf0 papaya_hsi)
+  target_link_options(SDKStorageProbe PRIVATE
+    -Wl,-u,papaya_storage_space -Wl,-u,papaya_storage_delete -Wl,-u,papaya_storage_list
+    -Wl,-u,papaya_storage_info -Wl,-u,papaya_calibration_load -Wl,-u,papaya_dac_init
+    -Wl,-u,papaya_dac_stop -Wl,-u,papaya_dac_acquire -Wl,-u,papaya_dac_release)
 endif()

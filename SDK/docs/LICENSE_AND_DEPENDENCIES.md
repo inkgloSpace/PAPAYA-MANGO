@@ -2,7 +2,7 @@
 
 The distributed Papaya Mango SDK source and examples are available under the [MIT License](../LICENSE). You may use and modify the SDK to create and distribute free or commercial applications, including closed-source applications. Preserve the required copyright and permission notices when distributing the SDK or substantial portions of it.
 
-The SDK license does not apply to separate official applications, the bootloader, artwork, hardware trademarks or other material not distributed as part of the SDK. Application registration is separate from licensing and is not an endorsement.
+The SDK license does not apply to separate official applications, the bootloader, artwork, hardware trademarks or other material not distributed as part of the SDK. Application identity is separate from licensing and is not an endorsement.
 
 ## Development dependencies
 

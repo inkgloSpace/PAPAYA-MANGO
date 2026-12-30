@@ -5,6 +5,7 @@ IDs are namespace identifiers, not signatures, hardware approval or storage gran
 import json
 from pathlib import Path
 import re
+import uuid
 
 REGISTERED_FIRST = 0x70000000
 REGISTERED_LAST = 0x7FFFFFFF
@@ -97,3 +98,19 @@ def validate_package_identity(app_id: int, name: str, *, release=False, registry
         entries=validate_registry(read_registry() if registry is None else registry)
         if any(name_key(e["name"])==name_key(name) for e in entries.values()):
             raise ValueError("Application name is already registered")
+
+
+def parse_uuid(value):
+    """Canonical RFC 9562 UUIDv4; never truncate to a legacy numeric ID."""
+    try:
+        result = uuid.UUID(str(value))
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise ValueError("Invalid application UUID") from exc
+    if result.version != 4 or result.variant != uuid.RFC_4122:
+        raise ValueError("Application identity must use UUIDv4")
+    return result
+
+def validate_uuid_identity(value, name):
+    if not valid_name(name) or name_key(name) in RESERVED_NAMES:
+        raise ValueError("Invalid or reserved application name")
+    return str(parse_uuid(value))

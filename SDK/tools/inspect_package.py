@@ -50,7 +50,8 @@ def inspect(data: bytes) -> dict:
     validate_binary(payload)
     identity=read_identity(manifest)
     if identity:
-        identity["app_id"]=f"0x{identity['app_id']:08X}"
+        if identity["app_id"] is not None:
+            identity["app_id"]=f"0x{identity['app_id']:08X}"
         identity["commit"]=identity["commit"].hex() if any(identity["commit"]) else None
         if identity["static_sram"]==0xffffffff:identity["static_sram"]=None
         if identity["build_date"]==0:identity["build_date"]=None

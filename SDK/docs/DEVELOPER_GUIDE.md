@@ -10,7 +10,7 @@ Follow [Development environment setup](ENVIRONMENT_SETUP.md) for macOS, Windows 
 
 ## 2. Prepare a workspace
 
-Download the [repository ZIP](https://github.com/inkgloSpace/PAPAYA-MANGO/archive/refs/heads/main.zip) or clone the [repository](https://github.com/inkgloSpace/PAPAYA-MANGO), then place its `SDK` directory in your workspace as shown below. Confirm that `SDK/CMakeLists.txt` and `SDK/tools/new_app.py` exist before running the commands. Keep application projects separate from the SDK so it can be updated independently.
+Download the SDK source distribution and extract it into a workspace as shown below. If obtaining it from the repository, use the `SDK` directory. Confirm that `SDK/CMakeLists.txt` and `SDK/tools/new_app.py` exist before running the commands. Keep application projects separate from the SDK so it can be updated independently.
 
 ```text
 PapayaWorkspace/
@@ -28,13 +28,13 @@ The following examples use a `PapayaWorkspace` folder in your home directory. Ad
 
 ### 3. Generate the project
 
-The generator creates a basic display application that prints **Hello Papaya**. It includes a CMake configuration, build presets and VS Code extension recommendations. The development ID in this example is for local testing only.
+The generator creates a basic display application that prints **Hello Papaya**. It includes a CMake configuration, build presets and VS Code extension recommendations. The generator assigns a UUID once; retain it in your project for future updates.
 
 **macOS/Linux**
 
 ```sh
 cd "$HOME/PapayaWorkspace/SDK"
-python3 tools/new_app.py ../MyApp --name MyApp --app-id 0x80001000 --language cpp --version 0.1.0
+python3 tools/new_app.py ../MyApp --name MyApp --language cpp --version 0.1.0
 cd ../MyApp
 ```
 
@@ -42,7 +42,7 @@ cd ../MyApp
 
 ```powershell
 Set-Location "$HOME\PapayaWorkspace\SDK"
-python .\tools\new_app.py ..\MyApp --name MyApp --app-id 0x80001000 --language cpp --version 0.1.0 --generator Ninja
+python .\tools\new_app.py ..\MyApp --name MyApp --language cpp --version 0.1.0 --generator Ninja
 Set-Location ..\MyApp
 ```
 
@@ -82,7 +82,7 @@ The example does not initialize CV outputs or use persistent storage. Change the
 
 ### 5. Build the application
 
-Use either of the following workflows. They use the same CMake presets and packaging command. The terminal workflow is the reference build. See [environment setup](ENVIRONMENT_SETUP.md) for the verified toolchain configuration.
+Use either of the following workflows. They use the same CMake presets and packaging command. The command-line build has passed software validation; the editor interface itself remains to be qualified.
 
 **VS Code CMake Tools**
 
@@ -132,7 +132,7 @@ python3 ../SDK/tools/inspect_package.py build/MyApp.papaya --hardware-revision 1
 python ..\SDK\tools\inspect_package.py build\MyApp.papaya --hardware-revision 1
 ```
 
-Confirm the report contains the expected application name, experimental ID and version, hardware revision and payload CRC. The inspector validates application flash boundaries and package integrity; it does not run the application, authenticate the publisher or prove electrical compatibility.
+Confirm the report contains the expected application name, application UUID and version, hardware revision and payload CRC. The inspector validates application flash boundaries and package integrity; it does not run the application, authenticate the publisher or prove electrical compatibility.
 
 At this point, software build and packaging are complete. Only proceed to installation on a development unit after reviewing [platform compatibility](PLATFORM_CONTRACT.md) and the [hardware validation guide](VALIDATION_AND_RELEASE.md).
 
@@ -147,15 +147,15 @@ At this point, software build and packaging are complete. Only proceed to instal
 | CMake reports a different generator or compiler from a previous build | After verifying the environment, close the build process, rename the generated `build` directory to a new backup name and configure again. Keep your project source and presets. |
 | Project generator says the destination exists | Choose a new folder. The generator deliberately refuses to overwrite an existing project. |
 | No `.papaya` file | Confirm the package target completed rather than just the ELF target. Read the first error in the build output and retry after correcting it. |
-| Reserved ID, unknown registration or name mismatch | Use an unused experimental ID for development. See [application identity](APPLICATION_IDENTITY.md). |
+| Invalid identity or reserved name | Generate a new UUID project or reuse the UUID of your own existing project. See [application identity](APPLICATION_IDENTITY.md). |
 | Image exceeds application flash or SRAM budget | Inspect the linker map and review [platform compatibility](PLATFORM_CONTRACT.md). Never expand the linker region into protected storage. |
 | Editor underlines hardware headers but terminal build succeeds | Configure the `papaya` preset first so the compile database is available; use the CMake Tools configuration for C/C++ IntelliSense. |
 
-For build issues, include the SDK version, host OS, compiler/CMake/Python versions, generator and complete configure/build error in a [GitHub issue](https://github.com/inkgloSpace/PAPAYA-MANGO/issues).
+If you still encounter a build error, record the SDK version, host OS, compiler/CMake/Python versions, generator, and complete configure/build error. This is generally more useful than a screenshot of the final status message.
 
 ## Example applications
 
-The SDK provides eight independent examples. To build them directly, open a terminal in the SDK directory.
+The SDK provides nine independent examples. To build them directly, open a terminal in the SDK directory.
 
 **macOS/Linux with Make**
 
@@ -183,8 +183,9 @@ The `build` directory includes a `.papaya` package for each example. The source 
 | SDKRealtime | Optional timer-driven 2 Hz CH1 pulse with example-selected update cadence. See [real-time bench test](REALTIME_TEST.md). |
 | SDKGraphics | Text, lines, outlines, RGB565 and monochrome images |
 | SDKCPP | Native C++ class, controls and display |
+| SDKStorage | UUID-scoped save and load using the [Storage API](STORAGE.md) |
 
-SDKSmoke, SDKControls, SDKGraphics and SDKCPP do not initialize DAC output. Read each example's source and applicable hardware test guide before installing any development package.
+SDKSmoke, SDKControls, SDKGraphics, SDKCPP and SDKStorage do not initialize DAC output. Read each example's source and applicable hardware test guide before installing any development package.
 
 ## Configure and extend your application
 
@@ -193,10 +194,10 @@ Add your own source files to the source argument of `papaya_application()`. For 
 Choose the clock profile independently of the processing architecture:
 
 ```cmake
-papaya_application(MyApp main.cpp 0x80001000 papaya VERSION "0.1.0")
+papaya_application(MyApp main.cpp 22eaa9bf-5a97-4d1c-adc2-6a9bdc5ef0ec papaya VERSION "0.1.0")
 ```
 
-The ID above is illustrative for development, not an assignment or authorization. See [application identity](APPLICATION_IDENTITY.md) for allowable development IDs. Released applications need an active registered identity. The `RELEASE` option selects release-mode packaging; see the identity guide for registration. The crystal-clocked 100 MHz `papaya` library is the default; pass `papaya_hsi` as the optional fourth argument for a 16 MHz HSI build. Both include the same optional drivers, including the TIM2 helper. Set your own sample rate and interrupt priority in application code, or implement a custom interrupt-driven engine.
+The UUID above is illustrative; use the UUID generated for your own project, not this example. The `RELEASE` option selects release-mode packaging without a registration step for UUID projects. See [application identity](APPLICATION_IDENTITY.md). The crystal-clocked 100 MHz `papaya` library is the default; pass `papaya_hsi` as the optional fourth argument for a 16 MHz HSI build. Both include the same optional drivers, including the TIM2 helper. Set your own sample rate and interrupt priority in application code, or implement a custom interrupt-driven engine.
 
 Select the floating-point ABI at configure time using `-DPAPAYA_FLOAT_ABI=soft`, `softfp` or `hard`. The latter two enable the Cortex-M4F single-precision FPU at startup. Rebuild all application objects and libraries with the same ABI.
 
@@ -206,7 +207,7 @@ C++17 application sources are detected automatically; use the `CXX_RUNTIME` opti
 
 Source-level debug information is included in ELF files by default (`PAPAYA_DEBUG_INFO=OFF` disables it). Debug information is not copied into the application image. For SWD debugging, attach to an already installed application without download or mass erase; the physical debugger workflow is not yet qualified.
 
-The examples use reserved demonstration identities; generate your own project and register a distinct identity before distributing an application. See the [API reference](API_REFERENCE.md) and example source under [examples](../examples).
+The applications use reserved demonstration identities and are not distribution-ready. See the [API reference](API_REFERENCE.md) and example source under [examples](../examples).
 
 ## SDK software validation
 

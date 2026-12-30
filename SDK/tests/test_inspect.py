@@ -37,6 +37,27 @@ class InspectorTests(unittest.TestCase):
                 inspect_package.inspect(bad)
         for bad in [b"",self.package[:-1],self.package[:-512],self.package[:512]*4]:
             with self.assertRaises(ValueError):inspect_package.inspect(bad)
+    def test_uuid_identity(self):
+        import uuid
+        u=str(uuid.uuid4())
+        identity=dict(self.identity,app_id=None,app_uuid=u,mode=1)
+        package=pack.encode_uf2(self.payload,identity)
+        report=inspect_package.inspect(package)["identity"]
+        self.assertIsNone(report["app_id"])
+        self.assertEqual(report["app_uuid"],u)
+        self.assertEqual(report["mode"],1)
+        for bad in (dict(identity,app_id=1),dict(identity,app_uuid="invalid"),
+                    dict(identity,app_uuid=str(uuid.uuid1())),dict(identity,mode=2)):
+            with self.assertRaises(ValueError):pack.encode_uf2(self.payload,bad)
+        manifest=bytearray(pack.make_manifest(self.payload,identity))
+        for offset,value in ((36,3),(40,1),(146,0),(148,0),(160,0)):
+            corrupted=bytearray(manifest);corrupted[offset]=value
+            # Recompute CRC so semantic, not just integrity, checks are tested.
+            import zlib
+            struct.pack_into("<I",corrupted,156,zlib.crc32(corrupted[:156])&0xffffffff)
+            with self.assertRaises(ValueError):pack.read_identity(corrupted)
+        self.assertEqual(app_identity.validate_uuid_identity(u,"IndependentApp"),u)
+        with self.assertRaises(ValueError):app_identity.validate_uuid_identity(u,"HotToGo")
     def test_identity_policy(self):
         for i in (0,1,0x7fffffff,0x80000000,0x80000001,0xffffffff,0x100000000):
             with self.assertRaises(ValueError):app_identity.validate_development_id(i)

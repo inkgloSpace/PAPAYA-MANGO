@@ -1,40 +1,27 @@
 # Application identity
 
-Each application package declares a 32-bit application ID, application name, version, and hardware revision. The ID is intended to remain stable across versions of the same application. The version identifies an application's release, independently of the SDK version and filename.
+A new project receives a random UUIDv4 when generated. The UUID identifies the application across builds and versions; it is stored in the generated CMakeLists.txt and must be retained when distributing an update. No maintainer registration or online service is needed for UUID-based projects. If restoring an existing project, pass its original UUID using `--app-uuid`.
 
-## Application ID ranges
+Application identity is independent of the filename, display name, version, board revision and SDK version. Two independently generated projects have different UUIDs even if they have the same display name. Use a different identity for an unrelated fork; retain the UUID only for compatible updates of the same application. A UUID is not authentication or permission to write flash.
 
-| ID | Use |
-|---|---|
-| `0x00000000–0x6FFFFFFF` | Reserved by the platform; unavailable to SDK applications |
-| `0x70000000–0x7FFFFFFF` | Registered third-party applications |
-| `0x80000000` | Reserved |
-| `0x80000001–0x80000009` | SDK examples and validation |
-| `0x8000000A–0xFFFFFFFE` | Experimental application development |
-| `0xFFFFFFFF` | Reserved |
-
-Choose an unused experimental ID within a local development workspace. Keep it consistent while developing the same project. Experimental IDs are not globally assigned and may collide between developers.
-
-## Register an application
-
-For public distribution, request an ID by opening a [GitHub issue](https://github.com/inkgloSpace/PAPAYA-MANGO/issues/new) with your proposed application name and public publisher identity. Applications may be free or commercial, open or closed source. Approved assignments appear in the [application registry](../tools/application_registry.json). The registry is initially empty; the maintainer must approve additions. Do not select an ID from the registered range yourself.
-
-An assigned ID, name and publisher are retained across releases. Update the version for each application release; retired IDs and names remain reserved. Renaming or transferring an application requires a separate maintainer review and is not supported by automatic allocation.
-
-Build and test a registered application with its assigned ID and name in development mode. When qualified, enable release packaging with the `RELEASE` option of `papaya_application()` or `-DPAPAYA_BUILD_RELEASE=ON` in a generated project. The packager checks the registration and emits release-mode identity metadata. Experimental or retired IDs cannot use this option.
-
-Registration and packaging are not certification or publisher authentication. The registry cannot constrain arbitrary native firmware and does not grant storage allocation rights.
-
-## Inspect an application package
-
-From the SDK directory:
+## Build and inspect
 
 ```sh
-python3 tools/inspect_package.py path/to/MyApp.papaya
+python3 tools/new_app.py ../MyApp --name MyApp
 ```
 
-The inspector validates the UF2 container, target addresses, block coverage, payload length, CRC and application identity. It prints a JSON report, including a SHA-256 file digest. It never modifies or installs the file. Use `--hardware-revision 1` to require the supplied hardware revision in the manifest. Matching declared metadata is not evidence that the application is electrically compatible.
+The UUID is generated once, not on every build. Once qualified, choose release packaging with the `RELEASE` option of `papaya_application()` or `cmake --preset papaya -DPAPAYA_BUILD_RELEASE=ON` in a generated project. Both development and release builds use the same UUID. Inspect the resulting file:
 
-A missing identity is reported as null for legacy packages. Unknown build information is also reported as null. SDK packaging records static SRAM high-water bytes from verified ELF load/section bounds; this is not a runtime memory-usage measurement. The format checks are not signature verification, source review or certification of executable behavior.
+```sh
+python3 tools/inspect_package.py path/to/MyApp.papaya --hardware-revision 1
+```
 
-See [platform compatibility](PLATFORM_CONTRACT.md) and [application validation](VALIDATION_AND_RELEASE.md).
+The inspector validates the application image bounds, UF2 block coverage, CRCs and identity metadata. It does not establish electrical compatibility, publisher authenticity or runtime safety.
+
+## Legacy compatibility
+
+Existing official apps and older SDK projects retain their numeric IDs and PAID v1 metadata. Numeric ID examples and legacy registration rules remain supported for existing projects; they are not required for a new UUID project. Older bootloaders can validate the unchanged executable-image manifest, but do not report PAID v2 identity or support PMP2 transfer. A bootloader with PMP2 support is required for UUID-aware diagnostics and universal preset transfer; see [Storage](STORAGE.md).
+
+PAID v2 retains the existing 256-byte manifest and first 32-byte executable-image contract. The identity extension version distinguishes UUID metadata from numeric identity. No change to app link address, firmware partition, existing calibration or preset data is required. Never use a truncated UUID as a legacy ID.
+
+See [portable presets](PRESET_FORMAT.md) and [platform compatibility](PLATFORM_CONTRACT.md).

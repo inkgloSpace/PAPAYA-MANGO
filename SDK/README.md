@@ -27,17 +27,21 @@ Download or clone the [Papaya Mango repository](https://github.com/inkgloSpace/P
 | [Environment setup](docs/ENVIRONMENT_SETUP.md) | Install and verify the development tools on macOS, Windows and Linux |
 | [Hardware reference](docs/HARDWARE_REFERENCE.md) | MCU, peripherals, pin assignments and signal conventions |
 | [License](docs/LICENSE_AND_DEPENDENCIES.md) | SDK license and dependencies |
-| [Application identity](docs/APPLICATION_IDENTITY.md) | Development identity, versioning and package inspection |
+| [Application identity](docs/APPLICATION_IDENTITY.md) | UUID identity, versioning and package inspection |
+| [Persistent presets](docs/STORAGE.md) | Save, load and transfer presets |
+| [Portable preset format](docs/PRESET_FORMAT.md) | PMP2 interchange specification and host tools |
 | [Platform compatibility](docs/PLATFORM_CONTRACT.md) | Application image constraints, memory budgets and recovery |
 | [API reference](docs/API_REFERENCE.md) | Available platform, time, CV, DAC, calibration, MIDI, display, controls and optional timer helper |
 | [API design](docs/API_DESIGN.md) | Programming model, resource ownership and API conventions |
 | [Real-time applications](docs/REALTIME_AND_DATA.md) | Timing, resource ownership and safe persistent data access |
 | [Application validation](docs/VALIDATION_AND_RELEASE.md) | Testing and preparing an application for distribution |
 
-## Version 0.1.0
+## Version 0.2.0
 
-The initial public SDK includes native C and C++17 development, optional hardware drivers, eight examples, a project generator and a `.papaya` packaging and inspection toolchain. Choose your own signal processing rate and interrupt architecture. Applications link the SDK into their own firmware; there is no mandatory scheduler or background runtime.
+New applications receive a persistent UUID automatically, without registration. The optional Storage API provides application-scoped presets, dynamic shared capacity, and portable .pmp files with a compatible bootloader. The SDK includes nine examples, a C/C++ project generator, optional peripheral drivers and a .papaya packaging and inspection toolchain. See [persistent presets](docs/STORAGE.md) for bootloader compatibility and safe SPI ownership.
+
+Choose your own signal processing rate and interrupt architecture. Applications link the SDK into their own firmware; there is no mandatory scheduler or background runtime.
 
 The SDK is available under the [MIT License](LICENSE), including for commercial and closed-source applications. See [validation and known limitations](docs/VALIDATION_AND_RELEASE.md) and [application identity](docs/APPLICATION_IDENTITY.md) before distributing an app.
 
-Only install applications from trusted sources. Native applications have direct hardware access; the platform does not provide a runtime sandbox. The SDK currently provides read-only calibration access and no persistent-storage write API.
+Only install applications from trusted sources. Native applications have direct hardware access; the platform does not provide a runtime sandbox.

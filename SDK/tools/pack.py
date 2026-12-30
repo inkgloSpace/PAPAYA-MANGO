@@ -13,7 +13,7 @@ import struct
 import zlib
 import re
 import datetime
-from app_identity import validate_package_identity
+from app_identity import validate_package_identity, validate_uuid_identity, parse_uuid
 
 APP = 0x08010000
 META = 0x0805FF00
@@ -54,7 +54,9 @@ def validate_binary(data: bytes) -> None:
         )
 
 
-# Extension V1 at manifest offset 32. The original 32 bytes remain unchanged.
+# PAID v1/v2 at manifest offset 32. The original 32 bytes remain unchanged.
+# v2 repurposes the 16 reserved bytes for RFC UUIDv4 in network byte order.
+# The 32-bit ID word is UNKNOWN_U32 in v2, never a truncated UUID.
 # CRC covers those 32 bytes and extension bytes 0..123 (binds metadata to image).
 IDENTITY_FORMAT = "<4sHHIIIII32s24s20sI16s"
 IDENTITY_BYTES = 128
@@ -71,14 +73,23 @@ def _identity_text(value: str, limit: int) -> bytes:
     return b.ljust(limit, b"\0")
 
 def identity_extension(base: bytes, identity: dict) -> bytes:
-    app_id = identity["app_id"]
+    app_uuid = identity.get("app_uuid")
+    app_id = identity.get("app_id")
+    if app_uuid is not None:
+        if app_id is not None:
+            raise ValueError("UUID and legacy ID must not both be present")
+        version, identity_id, reserved = 2, UNKNOWN_U32, parse_uuid(app_uuid).bytes
+    else:
+        if type(app_id) is not int or not 0 < app_id < UNKNOWN_U32:
+            raise ValueError("Invalid legacy application ID")
+        version, identity_id, reserved = 1, app_id, bytes(16)
     mode = identity["mode"]
     hardware = identity["hardware"]
     sram = identity.get("static_sram", UNKNOWN_U32)
     date = identity.get("build_date", 0)
     commit = identity.get("commit", bytes(20))
     flags = identity.get("flags", 0)
-    if not 0 < app_id < UNKNOWN_U32 or mode not in (0, 1, 2):
+    if mode not in ((0, 1) if version == 2 else (0, 1, 2)):
         raise ValueError("Invalid application ID or build mode")
     if not 0 < hardware < UNKNOWN_U32 or not (0 <= sram <= 131072 or sram == UNKNOWN_U32):
         raise ValueError("Invalid hardware revision or static SRAM")
@@ -86,10 +97,10 @@ def identity_extension(base: bytes, identity: dict) -> bytes:
         datetime.date(date//10000, (date//100)%100, date%100)
     if len(commit) != 20 or flags not in (0, 1, 2) or (not any(commit) and flags):
         raise ValueError("Invalid Git provenance")
-    ext = struct.pack(IDENTITY_FORMAT, IDENTITY_MAGIC, 1, IDENTITY_BYTES,
-        app_id, mode, hardware, sram, date,
+    ext = struct.pack(IDENTITY_FORMAT, IDENTITY_MAGIC, version, IDENTITY_BYTES,
+        identity_id, mode, hardware, sram, date,
         _identity_text(identity["name"], 32), _identity_text(identity["version"], 24),
-        commit, flags, bytes(16))
+        commit, flags, reserved)
     assert len(ext) == 124
     return ext + struct.pack("<I", zlib.crc32(base + ext) & 0xffffffff)
 
@@ -104,10 +115,19 @@ def read_identity(manifest: bytes):
     if zlib.crc32(manifest[:32]+ext[:124]) & 0xffffffff != struct.unpack_from("<I", ext,124)[0]:
         raise ValueError("Invalid identity CRC")
     magic,v,n,app_id,mode,hardware,sram,date,name,version,commit,flags,reserved = struct.unpack(IDENTITY_FORMAT,ext[:124])
-    if (magic,v,n)!=(IDENTITY_MAGIC,1,128) or any(reserved):
+    if (magic,n)!=(IDENTITY_MAGIC,128) or v not in (1,2):
         raise ValueError("Unsupported identity extension")
     identity=dict(app_id=app_id,mode=mode,hardware=hardware,static_sram=sram,build_date=date,
         name=name.split(b"\0",1)[0].decode("ascii"),version=version.split(b"\0",1)[0].decode("ascii"),commit=commit,flags=flags)
+    if v == 1:
+        if any(reserved):
+            raise ValueError("Unexpected legacy reserved bytes")
+    else:
+        if app_id != UNKNOWN_U32:
+            raise ValueError("UUID metadata cannot carry a numeric App ID")
+        import uuid
+        identity["app_id"] = None
+        identity["app_uuid"] = str(parse_uuid(uuid.UUID(bytes=reserved)))
     if identity_extension(manifest[:32],identity)!=ext:
         raise ValueError("Noncanonical identity extension")
     return identity
@@ -264,20 +284,27 @@ def main() -> None:
     p.add_argument("binary", type=pathlib.Path)
     p.add_argument("output", type=pathlib.Path)
     p.add_argument("--elf", type=pathlib.Path, required=True)
-    p.add_argument("--app-id", type=lambda x: int(x, 0), required=True)
+    ids = p.add_mutually_exclusive_group(required=True)
+    ids.add_argument("--app-id", type=lambda x: int(x, 0), help="Legacy numeric ID")
+    ids.add_argument("--app-uuid", help="Application UUIDv4")
     p.add_argument("--app-name", required=True)
     p.add_argument("--app-version", required=True)
     p.add_argument("--hardware-revision", type=int, default=1)
-    p.add_argument("--release", action="store_true", help="Build a release-mode package for a registered application")
+    p.add_argument("--release", action="store_true", help="Mark a distribution build (legacy IDs retain registry rules)")
     args = p.parse_args()
     try:
-        validate_package_identity(args.app_id, args.app_name, release=args.release)
+        if args.app_uuid is not None:
+            args.app_uuid = validate_uuid_identity(args.app_uuid, args.app_name)
+        else:
+            validate_package_identity(args.app_id, args.app_name, release=args.release)
         data = args.binary.read_bytes()
         validate_binary(data)
         static_sram = validate_elf_vector(args.elf.read_bytes(), data)
         identity = dict(app_id=args.app_id, name=args.app_name, version=args.app_version,
                         mode=1 if args.release else 0, hardware=args.hardware_revision,
                         static_sram=static_sram)
+        if args.app_uuid is not None:
+            identity["app_uuid"] = args.app_uuid
         payload = encode_uf2(data, identity)
         args.output.write_bytes(payload)
     except (ValueError, OSError) as exc:

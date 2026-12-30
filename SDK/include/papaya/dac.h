@@ -13,6 +13,10 @@ papaya_status_t papaya_dac_init(const papaya_dac_range_t ranges[PAPAYA_DAC_COUNT
  * Foreground-only; all outputs latch together. */
 papaya_status_t papaya_dac_write(const int32_t mv[PAPAYA_DAC_COUNT]);
 papaya_status_t papaya_dac_zero(void);
+/* Optional foreground shutdown: stop scheduling and release the realtime
+ * writer first; latches calibrated zero and releases shared SPI1. Re-init
+ * with the same ranges to resume. On failure do not start storage. */
+papaya_status_t papaya_dac_stop(void);
 /* Caller-owned converter frames, no fixed table or sample rate.
    Encode preserves calibration and configured range. Codes are 0..4095. */
 papaya_status_t papaya_dac_encode(unsigned channel,int32_t mv,uint16_t *code);

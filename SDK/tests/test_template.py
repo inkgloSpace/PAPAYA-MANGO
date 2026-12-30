@@ -35,6 +35,25 @@ with tempfile.TemporaryDirectory(prefix="Papaya Developer ") as base:
         before=main.read_bytes()
         assert subprocess.run([str(x) for x in cmd],capture_output=True).returncode!=0
         assert main.read_bytes()==before
+    # UUID is minted once, stored in the project, and works in release mode
+    # without any owner registry or application-ID request.
+    generated=[]
+    for language in ("c","cpp"):
+        dest=pathlib.Path(base)/f"UUID {language}"
+        run(sys.executable,ROOT/"tools/new_app.py",dest,"--name","UUIDApp",
+            "--language",language,"--generator",args.generator)
+        run(args.cmake,"--preset","papaya",cwd=dest)
+        run(args.cmake,"--build","--preset","papaya",cwd=dest)
+        package=dest/"build/UUIDApp.papaya"
+        before=pack.read_identity(package.read_bytes()[-480:-224])
+        assert before["app_id"] is None and before["mode"]==0
+        assert before["app_uuid"] in (dest/"CMakeLists.txt").read_text()
+        generated.append(before["app_uuid"])
+        run(args.cmake,"--preset","papaya","-DPAPAYA_BUILD_RELEASE=ON",cwd=dest)
+        run(args.cmake,"--build","--preset","papaya",cwd=dest)
+        after=pack.read_identity(package.read_bytes()[-480:-224])
+        assert after["app_uuid"]==before["app_uuid"] and after["mode"]==1
+    assert generated[0]!=generated[1]
     guard=pathlib.Path(base)/"Stack Guard"
     run(sys.executable,ROOT/"tools/new_app.py",guard,"--name","StackGuard","--app-id","0x80002000",
         "--language","c","--generator",args.generator)
